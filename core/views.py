@@ -5,6 +5,7 @@ from django.db.models import Sum, functions
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from catalog.models import Product
 from sales.models import Sale
@@ -18,7 +19,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         total=Sum('total_amount')
     )['total'] or Decimal('0.00')
 
-    hoje = timezone.now().date()
+    hoje = timezone.localdate()
     vendas_hoje = Sale.objects.filter(
         status=Sale.Status.COMPLETED,
         created_at__date=hoje,
@@ -52,7 +53,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         .order_by('month')
     )
 
-    chart_labels = [v['month'].strftime('%b/%Y') for v in vendas_mensais]
+    chart_labels = [date_format(v['month'], 'M/Y') for v in vendas_mensais]
     chart_data = [float(v['total']) for v in vendas_mensais]
 
     context = {

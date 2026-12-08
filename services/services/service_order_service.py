@@ -10,7 +10,9 @@ from django.contrib.auth.models import User
 from django.db import transaction
 
 from catalog.models import Product
+from core.exceptions import BusinessRuleViolationError
 from customers.models import Customer
+from sales.models import Sale
 from services.models import ServiceOrder, ServiceOrderItem
 from stock.models import StockMovement, Warehouse
 from stock.services import StockService
@@ -30,8 +32,8 @@ def _deduct_order_stock(order: ServiceOrder) -> None:
             )
 
 
-def _restore_order_stock(order: ServiceOrder) -> None:
-    """Estorna as pecas fisicas para o estoque caso a OS concluida seja cancelada."""
+def _restore_order_stock(order: ServiceOrder, reason: str) -> None:
+    """Estorna as pecas fisicas baixadas na conclusao (cancelamento ou reabertura)."""
     for item in order.items.select_related('product'):
         if not item.product.is_service:
             StockService.add_stock(
@@ -40,7 +42,7 @@ def _restore_order_stock(order: ServiceOrder) -> None:
                 quantity=item.quantity,
                 reference_type=StockMovement.ReferenceType.SERVICE_ORDER,
                 reference_id=order.id,
-                reason=f'Estorno por cancelamento da OS {order.id}',
+                reason=f'{reason} da OS {order.id}',
             )
 
 
@@ -98,6 +100,10 @@ class ServiceOrderService:
             )
 
         price = unit_price if unit_price is not None else product.price
+        if price < 0:
+            raise ValueError(
+                f'Preco invalido: recebido {price}, esperado valor maior ou igual a zero.'
+            )
         item = ServiceOrderItem.objects.create(
             service_order=locked_order,
             product=product,
@@ -138,9 +144,17 @@ class ServiceOrderService:
     @staticmethod
     @transaction.atomic
     def start_maintenance(order: ServiceOrder) -> ServiceOrder:
-        """Inicia a execucao dos servicos na bancada da oficina."""
+        """
+        Inicia a execucao dos servicos na bancada da oficina.
+        Ao reabrir uma OS concluida, estorna as pecas baixadas para que a nova
+        conclusao nao desconte o estoque duas vezes.
+        """
         locked_order = ServiceOrder.objects.select_for_update().get(id=order.id)
+        previous_status = locked_order.status
         locked_order.change_status(ServiceOrder.Status.IN_PROGRESS)
+
+        if previous_status == ServiceOrder.Status.COMPLETED:
+            _restore_order_stock(locked_order, reason='Estorno por reabertura')
         return locked_order
 
     @staticmethod
@@ -158,8 +172,16 @@ class ServiceOrderService:
     @staticmethod
     @transaction.atomic
     def deliver_order(order: ServiceOrder) -> ServiceOrder:
-        """Registra a entrega da bicicleta revisada ao cliente."""
+        """
+        Registra a entrega da bicicleta revisada ao cliente.
+        Exige faturamento previo para que a receita da OS apareca nas vendas.
+        """
         locked_order = ServiceOrder.objects.select_for_update().get(id=order.id)
+        if not Sale.objects.filter(service_order=locked_order).exists():
+            raise BusinessRuleViolationError(
+                'OS sem faturamento',
+                'Fature a OS antes de entregar a bicicleta.',
+            )
         locked_order.change_status(ServiceOrder.Status.DELIVERED)
         return locked_order
 
@@ -175,5 +197,5 @@ class ServiceOrderService:
         locked_order.change_status(ServiceOrder.Status.CANCELLED)
 
         if previous_status == ServiceOrder.Status.COMPLETED:
-            _restore_order_stock(locked_order)
+            _restore_order_stock(locked_order, reason='Estorno por cancelamento')
         return locked_order

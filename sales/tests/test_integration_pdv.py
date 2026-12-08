@@ -80,7 +80,7 @@ class TestSaleIntegration:
 
         # 4. Validar erro (HttpResponse 400 conforme views.py)
         assert response.status_code == 400
-        assert 'Erro:' in response.content.decode()
+        assert 'Estoque insuficiente' in response.content.decode()
 
         # Garantir que nenhuma venda foi criada e o estoque continua o mesmo
         assert Sale.objects.count() == 0

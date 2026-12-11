@@ -6,6 +6,8 @@ from collections.abc import Generator
 from decimal import Decimal
 
 import pytest
+from django.conf import settings
+from django.test import Client
 from playwright.sync_api import Browser, Page, sync_playwright
 
 
@@ -21,13 +23,70 @@ def chromium_browser() -> Generator[Browser, None, None]:
 
 
 @pytest.fixture
-def browser_page(chromium_browser: Browser) -> Generator[Page, None, None]:
-    """Entrega uma pagina limpa e a encerra ao terminar cada teste E2E."""
-    browser_page = chromium_browser.new_page()
+def browser_page(
+    chromium_browser: Browser, live_server, manager_user
+) -> Generator[Page, None, None]:
+    """Entrega uma pagina ja logada como gerente e a encerra ao fim do teste E2E."""
+    session_client = Client()
+    session_client.force_login(manager_user)
+    session_cookie = session_client.cookies[settings.SESSION_COOKIE_NAME]
+    browser_context = chromium_browser.new_context()
+    browser_context.add_cookies(
+        [
+            {
+                'name': settings.SESSION_COOKIE_NAME,
+                'value': session_cookie.value,
+                'url': live_server.url,
+            }
+        ]
+    )
+    browser_page = browser_context.new_page()
     try:
         yield browser_page
     finally:
-        browser_page.close()
+        browser_context.close()
+
+
+@pytest.fixture
+def make_user(db, django_user_model):
+    """Cria um usuario com os papeis informados (Caixa, Mecânico, Gerente)."""
+    from django.contrib.auth.models import Group
+
+    def _make_user(username: str, *roles: str, **extra):
+        user = django_user_model.objects.create_user(
+            username=username, password='senha-de-teste-123', **extra
+        )
+        for role in roles:
+            group, _ = Group.objects.get_or_create(name=role)
+            user.groups.add(group)
+        return user
+
+    return _make_user
+
+
+@pytest.fixture
+def manager_user(make_user):
+    """Usuario do grupo Gerente, que abre todos os modulos."""
+    from core.access import ROLE_MANAGER
+
+    return make_user('gerente', ROLE_MANAGER)
+
+
+@pytest.fixture
+def client(manager_user) -> Client:
+    """Cliente HTTP logado como gerente.
+
+    Toda tela exige login. Os testes de acesso anonimo usam ``anonymous_client``.
+    """
+    logged_client = Client()
+    logged_client.force_login(manager_user)
+    return logged_client
+
+
+@pytest.fixture
+def anonymous_client() -> Client:
+    """Cliente HTTP sem sessao."""
+    return Client()
 
 
 @pytest.fixture

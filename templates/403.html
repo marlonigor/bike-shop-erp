@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Acesso restrito - Bike Shop ERP{% endblock %}
+{% block page_title %}Acesso restrito{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <p>O seu papel na loja não abre esta tela.</p>
+    <p>Peça ao gerente para ajustar o seu acesso, se precisar dela.</p>
+    <div class="form-actions">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Voltar ao início</a>
+    </div>
+</div>
+{% endblock %}

@@ -2224,3 +2224,64 @@ select.form-control,
     display: flex;
     gap: var(--space-xs);
 }
+
+/* ============================================
+   Login e usuario logado
+   ============================================ */
+
+.login-main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+}
+
+.login-title {
+    margin: 0 0 var(--space-xs);
+    font-size: 1.5rem;
+}
+
+.login-subtitle {
+    margin: 0 0 var(--space-lg);
+    color: var(--color-text-secondary);
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+.sidebar-user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-user-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-user-role {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.sidebar-user form {
+    margin: 0;
+}
+
+.sidebar-collapsed .sidebar-user-info {
+    display: none;
+}

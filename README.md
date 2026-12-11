@@ -51,11 +51,25 @@ Acesse o sistema no navegador em `http://localhost:8000`.
 
 ### 3. Criar Usuario Administrador
 
-Para acessar a area administrativa e cadastrar os primeiros registros:
+Toda tela pede login. Crie o primeiro usuario antes de abrir o sistema:
 
 ```bash
 docker compose run --rm web python manage.py createsuperuser
 ```
+
+Entre em `http://localhost:8000/entrar/` com esse usuario.
+
+### 4. Cadastrar a Equipe
+
+Cada funcionario tem um usuario proprio, criado em `/admin/` > Usuarios. O grupo define o que ele abre:
+
+| Grupo | Modulos |
+| --- | --- |
+| Caixa | Dashboard, PDV, Oficina e Clientes |
+| Mecânico | Dashboard, Oficina e Clientes |
+| Gerente | Todos os modulos |
+
+Usuario sem grupo ve so o Dashboard. O mapa fica em `core/access.py`.
 
 ---
 

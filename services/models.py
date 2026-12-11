@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -115,6 +116,7 @@ class ServiceOrder(ModelBase):
         max_digits=12,
         decimal_places=2,
         default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
         verbose_name='Desconto (R$)',
     )
     total_amount = models.DecimalField(
@@ -132,6 +134,11 @@ class ServiceOrder(ModelBase):
         verbose_name = 'Ordem de Serviço'
         verbose_name_plural = 'Ordens de Serviço'
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(discount__gte=0), name='service_order_discount_non_negative'
+            ),
+        ]
 
     def __str__(self) -> str:
         return f'OS {str(self.id)[:8]} - {self.bike_description} ({self.customer.name})'
@@ -206,6 +213,7 @@ class ServiceOrderItem(ModelBase):
     unit_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.00'))],
         verbose_name='Preço Unitário (R$)',
     )
     total_price = models.DecimalField(
@@ -223,6 +231,12 @@ class ServiceOrderItem(ModelBase):
         verbose_name = 'Item da Ordem de Serviço'
         verbose_name_plural = 'Itens da Ordem de Serviço'
         ordering = ['created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(unit_price__gte=0),
+                name='service_order_item_unit_price_non_negative',
+            ),
+        ]
 
     def __str__(self) -> str:
         return f'{self.product.name} (x{self.quantity}) - OS {str(self.service_order_id)[:8]}'

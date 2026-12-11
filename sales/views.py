@@ -1,15 +1,32 @@
+import logging
+import uuid
 from decimal import Decimal
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from catalog.models import Product
+from core.exceptions import BikeShopException, InsufficientStockError
 from customers.forms import CustomerForm
 from customers.models import Customer
 from stock.models import Warehouse
 from stock.services import StockService
 
 from .services import SalesService
+
+logger = logging.getLogger(__name__)
+
+
+def _plain_error(message: str, status: int = 400) -> HttpResponse:
+    """Erro em texto puro: o PDV exibe com x-text, sem interpretar HTML."""
+    return HttpResponse(message, status=status, content_type='text/plain; charset=utf-8')
+
+
+def _to_uuid(value: str) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        return None
 
 
 def _cart_context(request):
@@ -64,9 +81,14 @@ def cart_add(request):
     """Adiciona item ao carrinho (HTMX)."""
     if request.method == 'POST':
         product_id = request.POST.get('product_id')
-        quantity = int(request.POST.get('quantity', 1))
+        try:
+            quantity = int(request.POST.get('quantity', 1))
+        except (ValueError, TypeError):
+            return _plain_error('Quantidade inválida')
+        if quantity <= 0:
+            return _plain_error('Quantidade deve ser maior que zero')
 
-        product = get_object_or_404(Product, pk=product_id)
+        product = get_object_or_404(Product, pk=product_id, active=True)
 
         cart = request.session.get('cart', [])
 
@@ -137,10 +159,10 @@ def cart_update(request):
         try:
             quantity = int(request.POST.get('quantity', 0))
         except (ValueError, TypeError):
-            return HttpResponse('Quantidade inválida', status=400)
+            return _plain_error('Quantidade inválida')
 
         if quantity <= 0:
-            return HttpResponse('Quantidade deve ser maior que zero', status=400)
+            return _plain_error('Quantidade deve ser maior que zero')
 
         cart = request.session.get('cart', [])
 
@@ -203,15 +225,22 @@ def sale_complete(request: HttpRequest) -> HttpResponse:
     customer = get_object_or_404(Customer, pk=customer_id)
     warehouse = get_object_or_404(Warehouse, pk=warehouse_id)
 
-    # Montar items_data
+    # Montar items_data com o preco atual do cadastro (o carrinho guarda so a referencia)
+    products = Product.objects.filter(
+        pk__in=[item['product_id'] for item in cart], active=True
+    ).in_bulk()
     items_data = []
     for item in cart:
-        product = Product.objects.get(pk=item['product_id'])
+        product = products.get(_to_uuid(item['product_id']))
+        if product is None:
+            return _plain_error(f"O produto '{item['name']}' não está mais disponível para venda.")
+        if item['quantity'] <= 0:
+            return _plain_error(f"Quantidade inválida para '{product.name}'.")
         items_data.append(
             {
                 'product': product,
                 'quantity': item['quantity'],
-                'unit_price': Decimal(item['unit_price']),
+                'unit_price': product.price,
             }
         )
 
@@ -225,5 +254,13 @@ def sale_complete(request: HttpRequest) -> HttpResponse:
         request.session.modified = True
 
         return render(request, 'sales/partials/sale_success.html', {'sale': sale})
-    except Exception as e:
-        return HttpResponse(f'Erro: {str(e)}', status=400)
+    except InsufficientStockError as e:
+        return _plain_error(
+            f"Estoque insuficiente para '{e.product.name}': disponível {e.available}, "
+            f'pedido {e.requested}.'
+        )
+    except (BikeShopException, ValueError) as e:
+        return _plain_error(str(e))
+    except Exception:
+        logger.exception('Falha inesperada ao finalizar venda')
+        return _plain_error('Não foi possível finalizar a venda. Tente de novo.', status=500)

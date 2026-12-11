@@ -23,23 +23,28 @@ def chromium_browser() -> Generator[Browser, None, None]:
 
 
 @pytest.fixture
-def browser_page(
-    chromium_browser: Browser, live_server, manager_user
-) -> Generator[Page, None, None]:
-    """Entrega uma pagina ja logada como gerente e a encerra ao fim do teste E2E."""
+def manager_session_cookie(live_server, manager_user) -> dict[str, str]:
+    """Cookie de sessao do gerente para o navegador dos testes E2E.
+
+    Cria a sessao antes de o Playwright abrir o loop assincrono, porque o Django
+    recusa acesso ao banco dentro dele.
+    """
     session_client = Client()
     session_client.force_login(manager_user)
-    session_cookie = session_client.cookies[settings.SESSION_COOKIE_NAME]
+    return {
+        'name': settings.SESSION_COOKIE_NAME,
+        'value': session_client.cookies[settings.SESSION_COOKIE_NAME].value,
+        'url': live_server.url,
+    }
+
+
+@pytest.fixture
+def browser_page(
+    manager_session_cookie: dict[str, str], chromium_browser: Browser
+) -> Generator[Page, None, None]:
+    """Entrega uma pagina ja logada como gerente e a encerra ao fim do teste E2E."""
     browser_context = chromium_browser.new_context()
-    browser_context.add_cookies(
-        [
-            {
-                'name': settings.SESSION_COOKIE_NAME,
-                'value': session_cookie.value,
-                'url': live_server.url,
-            }
-        ]
-    )
+    browser_context.add_cookies([manager_session_cookie])
     browser_page = browser_context.new_page()
     try:
         yield browser_page

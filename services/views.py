@@ -8,11 +8,15 @@ from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.exceptions import InsufficientStockError, InvalidStatusTransitionError
+from core.exceptions import (
+    BusinessRuleViolationError,
+    InsufficientStockError,
+    InvalidStatusTransitionError,
+)
 from sales.services import SalesService
 
 from .forms import ServiceOrderChecklistForm, ServiceOrderForm, ServiceOrderItemForm
-from .models import ServiceOrder
+from .models import ServiceOrder, ServiceOrderItem
 from .services import ServiceOrderService
 
 
@@ -104,13 +108,16 @@ def service_order_add_item(request: HttpRequest, pk: uuid.UUID) -> HttpResponse:
     if not form.is_valid():
         return HttpResponse('Dados do item inválidos.', status=400)
 
-    ServiceOrderService.add_item(
-        order=order,
-        product=form.cleaned_data['product'],
-        quantity=form.cleaned_data['quantity'],
-        unit_price=form.cleaned_data.get('unit_price'),
-        notes=form.cleaned_data.get('notes', ''),
-    )
+    try:
+        ServiceOrderService.add_item(
+            order=order,
+            product=form.cleaned_data['product'],
+            quantity=form.cleaned_data['quantity'],
+            unit_price=form.cleaned_data.get('unit_price'),
+            notes=form.cleaned_data.get('notes', ''),
+        )
+    except ValueError as err:
+        return HttpResponse(str(err), status=400, content_type='text/plain; charset=utf-8')
     return _render_items_response(request, order, 'Item adicionado à OS!')
 
 
@@ -122,7 +129,12 @@ def service_order_remove_item(
     if request.method != 'POST':
         return HttpResponse(status=405)
 
-    ServiceOrderService.remove_item(order, item_id)
+    try:
+        ServiceOrderService.remove_item(order, item_id)
+    except ServiceOrderItem.DoesNotExist:
+        return HttpResponse('Item não encontrado nesta OS.', status=404)
+    except ValueError as err:
+        return HttpResponse(str(err), status=400, content_type='text/plain; charset=utf-8')
     return _render_items_response(request, order, 'Item removido da OS.')
 
 
@@ -154,7 +166,11 @@ def service_order_change_status(
     try:
         _apply_status_action(order, target_status)
         messages.success(request, f'Status alterado para {order.get_status_display()}!')
-    except (InvalidStatusTransitionError, InsufficientStockError) as e:
+    except (
+        InvalidStatusTransitionError,
+        InsufficientStockError,
+        BusinessRuleViolationError,
+    ) as e:
         messages.error(request, str(e))
 
     return redirect('services:service_order_detail', pk=order.id)

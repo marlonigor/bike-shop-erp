@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Dashboard - Bike Shop ERP{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
@@ -128,7 +129,9 @@
 </div>
 
 <!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data|json_script:"chart-data" }}
+<script src="{% static 'vendor/chart-4.4.7.umd.js' %}"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -142,10 +145,10 @@
         const salesChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: {{ chart_labels|safe }},
+                labels: JSON.parse(document.getElementById('chart-labels').textContent),
                 datasets: [{
                     label: 'Vendas (R$)',
-                    data: {{ chart_data|safe }},
+                    data: JSON.parse(document.getElementById('chart-data').textContent),
                     borderColor: '#667eea',
                     borderWidth: 3,
                     backgroundColor: gradient,

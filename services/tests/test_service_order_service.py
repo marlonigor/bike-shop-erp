@@ -4,6 +4,7 @@ import pytest
 
 from catalog.models import Category, Product
 from core.exceptions import InsufficientStockError
+from sales.services import SalesService
 from services.models import ServiceOrder
 from services.services import ServiceOrderService
 from stock.services import StockService
@@ -120,8 +121,8 @@ class TestServiceOrderService:
         # Saldo de servico imaterial continua 0 (nao existe saldo)
         assert StockService.get_balance(labor_product, warehouse) == 0
 
-        # 5. Entrega da bike
-        ServiceOrderService.deliver_order(order)
+        # 5. Faturamento e entrega da bike
+        SalesService.create_sale_from_service_order(order)
         order.refresh_from_db()
         assert order.status == ServiceOrder.Status.DELIVERED
 

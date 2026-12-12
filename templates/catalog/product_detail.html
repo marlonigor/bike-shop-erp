@@ -94,6 +94,7 @@
         </div>
         <div class="card-body">
             {% if stock_by_warehouse %}
+            <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
@@ -120,6 +121,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <p class="empty-state">Nenhum estoque registrado para este produto.</p>
             {% endif %}
@@ -133,6 +135,7 @@
         </div>
         <div class="card-body">
             {% if sales_history %}
+            <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
@@ -153,6 +156,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <p class="empty-state">Nenhuma venda registrada para este produto.</p>
             {% endif %}

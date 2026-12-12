@@ -53,7 +53,7 @@
     <!-- Gráfico de Vendas -->
     <div class="card" style="grid-column: 1 / -1;">
         <div class="card-header">
-            <h3>Desempenho de Vendas (Mensal)</h3>
+            <h2>Desempenho de Vendas (Mensal)</h2>
             <div class="header-actions">
                 <span class="badge">Ultimos 6 Meses</span>
             </div>
@@ -66,11 +66,12 @@
     <!-- Últimas Vendas -->
     <div class="card">
         <div class="card-header">
-            <h3>Ultimas Vendas</h3>
-            <a href="{% url 'sales:pdv' %}" class="btn btn-sm">Ver Todas</a>
+            <h2>Ultimas Vendas</h2>
+            <a href="{% url 'sales:pdv' %}" class="btn btn-sm btn-secondary">Ver todas</a>
         </div>
         <div class="card-body">
             {% if ultimas_vendas %}
+            <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
@@ -89,6 +90,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <p class="empty-state">Nenhuma venda registrada.</p>
             {% endif %}
@@ -98,11 +100,12 @@
     <!-- Alertas de Estoque -->
     <div class="card">
         <div class="card-header">
-            <h3>Alertas de Estoque</h3>
-            <a href="{% url 'stock:stock_list' %}?low_stock=1" class="btn btn-sm">Ver Todos</a>
+            <h2>Alertas de Estoque</h2>
+            <a href="{% url 'stock:stock_list' %}?low_stock=1" class="btn btn-sm btn-secondary">Ver todos</a>
         </div>
         <div class="card-body">
             {% if alertas_estoque %}
+            <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
@@ -121,6 +124,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <p class="empty-state success">Estoque em dia.</p>
             {% endif %}

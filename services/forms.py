@@ -84,6 +84,9 @@ class ServiceOrderForm(forms.ModelForm):
             'first_name'
         )
         self.fields['mechanic'].required = False
+        self.fields['customer'].empty_label = 'Selecione o cliente'
+        self.fields['warehouse'].empty_label = 'Selecione o depósito'
+        self.fields['mechanic'].empty_label = 'Sem mecânico definido'
         self.fields['technical_diagnosis'].required = False
         self.fields['accessories_left'].required = False
         self.fields['estimated_delivery'].required = False
@@ -115,7 +118,7 @@ class ServiceOrderItemForm(forms.ModelForm):
                 attrs={'class': 'form-control', 'min': '1', 'value': '1'}
             ),
             'unit_price': forms.NumberInput(
-                attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'Preço tabela'}
+                attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'Tabela'}
             ),
             'notes': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': 'Observações do item'}
@@ -127,6 +130,7 @@ class ServiceOrderItemForm(forms.ModelForm):
         self.fields['product'].queryset = Product.objects.filter(active=True).order_by(
             'is_service', 'name'
         )
+        self.fields['product'].empty_label = 'Selecione a peça ou serviço'
         self.fields['unit_price'].required = False
         self.fields['notes'].required = False
 

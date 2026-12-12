@@ -37,6 +37,8 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['brand'].required = False
         self.fields['cost'].required = True
+        self.fields['category'].empty_label = 'Selecione a categoria'
+        self.fields['brand'].empty_label = 'Sem marca'
 
     def clean(self):
         cleaned_data = super().clean()

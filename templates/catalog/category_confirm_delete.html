@@ -15,7 +15,7 @@
         <form method="post">
             {% csrf_token %}
             <div class="form-actions">
-                <a href="{% url 'catalog:category_list' %}" class="btn">Cancelar</a>
+                <a href="{% url 'catalog:category_list' %}" class="btn btn-secondary">Cancelar</a>
                 <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
             </div>
         </form>

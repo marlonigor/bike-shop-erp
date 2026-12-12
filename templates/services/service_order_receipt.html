@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block page_title %}Comprovante da OS{% endblock %}
+
 {% block title %}Recibo OS-{{ order.id|slice:":8" }} | Bike Shop ERP{% endblock %}
 
 {% block content %}
@@ -36,7 +38,7 @@
     border: 1px solid var(--color-glass-border);
 }
 
-.receipt-section h4 {
+.receipt-section h3 {
     font-size: 0.85rem;
     text-transform: uppercase;
     color: var(--color-text-muted);
@@ -91,6 +93,22 @@
     padding-top: var(--space-lg);
 }
 
+@media (max-width: 768px) {
+    .receipt-wrapper {
+        padding: var(--space-md);
+    }
+
+    .receipt-header {
+        flex-wrap: wrap;
+        gap: var(--space-md);
+    }
+
+    .receipt-grid,
+    .receipt-signature {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .signature-line {
     border-top: 1px solid var(--color-glass-border);
     text-align: center;
@@ -138,7 +156,7 @@
 }
 </style>
 
-<div class="no-print" style="max-width: 800px; margin: 0 auto var(--space-md) auto; display: flex; justify-content: space-between; align-items: center;">
+<div class="no-print" style="max-width: 800px; margin: 0 auto var(--space-md) auto; display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: space-between; align-items: center;">
     <a href="{% url 'services:service_order_detail' order.id %}" class="btn btn-secondary">
         &larr; Voltar para a OS
     </a>
@@ -165,7 +183,7 @@
 
     <div class="receipt-grid">
         <div class="receipt-section">
-            <h4>Dados do Cliente</h4>
+            <h3>Dados do Cliente</h3>
             <p style="font-weight: 600; margin: 0;">{{ order.customer.name }}</p>
             {% if order.customer.document %}
             <p style="margin: 2px 0; font-size: 0.85rem; color: var(--color-text-secondary);">CPF/CNPJ: {{ order.customer.document }}</p>
@@ -176,7 +194,7 @@
         </div>
 
         <div class="receipt-section">
-            <h4>Dados do Equipamento</h4>
+            <h3>Dados do Equipamento</h3>
             <p style="font-weight: 600; margin: 0;">{{ order.bike_description }}</p>
             {% if order.bike_serial_number %}
             <p style="margin: 2px 0; font-size: 0.85rem; color: var(--color-text-secondary);">Nº de Série: {{ order.bike_serial_number }}</p>
@@ -187,15 +205,15 @@
 
     {% if order.client_reported_defect %}
     <div class="receipt-section" style="margin-bottom: var(--space-md);">
-        <h4>Serviço Solicitado / Relato do Cliente</h4>
+        <h3>Serviço Solicitado / Relato do Cliente</h3>
         <p style="margin: 0; font-size: 0.9rem;">{{ order.client_reported_defect }}</p>
     </div>
     {% endif %}
 
     {% if order.checklist %}
     <div class="receipt-section" style="margin-bottom: var(--space-md);">
-        <h4>Checklist de Inspeção de Entrada</h4>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.8rem;">
+        <h3>Checklist de Inspeção de Entrada</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; font-size: 0.8rem;">
             <span>Quadro: <strong>{{ order.checklist.get_frame_condition_display }}</strong></span>
             <span>Pneus: <strong>{{ order.checklist.get_tires_condition_display }}</strong></span>
             <span>Freios: <strong>{{ order.checklist.get_brakes_condition_display }}</strong></span>
@@ -209,6 +227,7 @@
     </div>
     {% endif %}
 
+    <div class="table-scroll">
     <table class="receipt-table">
         <thead>
             <tr>
@@ -235,6 +254,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 
     <div class="receipt-totals">
         <div style="display: flex; justify-content: space-between; width: 220px;">

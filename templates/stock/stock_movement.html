@@ -17,7 +17,7 @@
         <div class="form-group">
             <label for="product_id">Produto *</label>
             <select id="product_id" name="product_id" required>
-                <option value="">Selecione o produto...</option>
+                <option value="">Selecione o produto…</option>
                 {% for product in products %}
                 <option value="{{ product.id }}">{{ product.name }} ({{ product.sku }})</option>
                 {% endfor %}
@@ -27,7 +27,7 @@
         <div class="form-group">
             <label for="warehouse_id">Depósito *</label>
             <select id="warehouse_id" name="warehouse_id" required>
-                <option value="">Selecione o depósito...</option>
+                <option value="">Selecione o depósito…</option>
                 {% for wh in warehouses %}
                 <option value="{{ wh.id }}">{{ wh.name }}</option>
                 {% endfor %}
@@ -52,7 +52,7 @@
         <div class="form-group">
             <label for="reason">Motivo</label>
             <textarea id="reason" name="reason" rows="2"
-                placeholder="Ex: Compra de fornecedor, ajuste de inventário..."></textarea>
+                placeholder="Ex: Compra de fornecedor, ajuste de inventário…"></textarea>
         </div>
 
         <div class="form-actions">

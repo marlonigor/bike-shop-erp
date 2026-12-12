@@ -21,7 +21,7 @@
     <!-- Loading Indicator Global -->
     <div class="htmx-indicator pdv-loading" id="pdv-spinner">
         <div class="spinner"></div>
-        <span>Processando...</span>
+        <span>Processando…</span>
     </div>
 
     <!-- Cabecalho PDV -->
@@ -29,7 +29,7 @@
         <div class="form-group">
             <label for="warehouse-select">Depósito</label>
             <select id="warehouse-select" name="warehouse_id" x-model="warehouseId" required>
-                <option value="">Selecione o deposito...</option>
+                <option value="">Selecione o depósito…</option>
                 {% for wh in warehouses %}
                 <option value="{{ wh.id }}">{{ wh.name }}</option>
                 {% endfor %}
@@ -40,7 +40,7 @@
             <label for="client-select">Cliente</label>
             <div class="field-with-action">
                 <select name="client_id" id="client-select" x-model="clientId" required>
-                    <option value="">Selecione o cliente...</option>
+                    <option value="">Selecione o cliente…</option>
                     {% for client in clients %}
                     <option value="{{ client.id }}">{{ client.name }}</option>
                     {% endfor %}
@@ -62,7 +62,7 @@
                 </div>
                 <div class="card-body">
                     <label class="sr-only" for="search-input">Buscar produto por nome ou SKU</label>
-                    <input type="text" name="q" placeholder="Digite o nome ou SKU... (Esc limpa)"
+                    <input type="text" name="q" placeholder="Digite o nome ou SKU… (Esc limpa)"
                         hx-get="{% url 'sales:product_search' %}"
                         hx-trigger="keyup changed delay:300ms, change from:[name='warehouse_id']"
                         hx-target="#search-results" hx-include="[name='warehouse_id']" hx-indicator="#pdv-spinner"

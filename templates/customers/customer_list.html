@@ -13,7 +13,9 @@
 <!-- Filtros -->
 <div class="filters-bar">
     <div class="search-box">
-        <input type="text" name="q" placeholder="Buscar por nome..." value="{{ search }}"
+        <label class="sr-only" for="customer-search">Buscar clientes por nome</label>
+        <input id="customer-search" type="search" name="q" placeholder="Buscar por nome…" value="{{ search }}"
+            autocomplete="off"
             hx-get="{% url 'customers:customer_list' %}" hx-trigger="keyup changed delay:300ms"
             hx-target="#customer-table">
     </div>

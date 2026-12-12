@@ -66,7 +66,9 @@
 
         <!-- Campo de Busca -->
         <div style="position: relative; max-width: 320px; width: 100%;">
-            <input type="text" name="q" placeholder="Buscar por cliente, bike, quadro..."
+            <label class="sr-only" for="order-search">Buscar ordens de serviço por cliente, bike ou quadro</label>
+            <input id="order-search" type="search" name="q" placeholder="Buscar por cliente, bike, quadro…"
+                autocomplete="off"
                 value="{{ search }}"
                 hx-get="{% url 'services:service_order_list' %}"
                 hx-trigger="keyup changed delay:300ms"

@@ -49,6 +49,60 @@ textarea:focus-visible {
     outline-offset: 3px;
 }
 
+/* `.form-group input:focus` e `.form-control:focus` (styles.css) zeram o outline com
+   especificidade maior que a regra acima; o indicador restante era uma sombra a 1.26:1. */
+.form-group input:focus-visible,
+.form-group select:focus-visible,
+.form-group textarea:focus-visible,
+.form-control:focus-visible,
+.qty-inline:focus-visible {
+    outline: 3px solid var(--color-primary-light);
+    outline-offset: 2px;
+}
+
+/* Tema claro: os tokens herdados do escuro reprovavam no fundo #f0f2f5
+   (muted 3.22:1, primary 3.26:1, anel de foco 2.24:1, success 1.36:1, warning 1.41:1,
+   danger 2.9:1). Valores alinhados aos que o dashboard.css ja validou. */
+.light {
+    --color-text-secondary: #45455c;
+    --color-text-muted: #45455c;
+    --color-primary: #3f51b5;
+    --color-primary-light: #3f51b5;
+    --color-success: #146c43;
+    --color-warning: #7a5000;
+    --color-danger: #a61b2b;
+    --sidebar-bg: #ffffff;
+}
+
+/* O gradiente escuro do body e o cabecalho translucido escuro nao mudavam no tema claro:
+   fora do dashboard o titulo #1a1a2e ficava sobre fundo #0c0c1e. */
+.light body {
+    background: var(--color-bg-primary);
+}
+
+.light body::before {
+    display: none;
+}
+
+.light .header {
+    background: #ffffff;
+}
+
+/* Campos de formulario fixam texto branco com !important; no tema claro o texto sumia. */
+.light .form-group input,
+.light .form-group select,
+.light .form-group textarea,
+.light .form-control {
+    background: #ffffff !important;
+    border-color: #6b6b85 !important;
+    color: var(--color-text-primary) !important;
+}
+
+.light .form-group select,
+.light .form-control {
+    color-scheme: light;
+}
+
 .btn,
 .btn-sm {
     min-height: 44px;
@@ -77,6 +131,23 @@ textarea:focus-visible {
     .mobile-menu-toggle {
         display: inline-flex;
         flex-shrink: 0;
+    }
+
+    /* A regra de desktop tem especificidade maior que `.main-content { margin-left: 0 }`
+       do styles.css e deixava 80 px vazios com o menu fora da tela. */
+    .sidebar-collapsed .main-content {
+        margin-left: 0;
+    }
+
+    /* `.search-box { min-width: 280px }` estourava o card dos filtros em 320 px. */
+    .search-box {
+        min-width: 0;
+    }
+
+    /* Em 320 px o botao de acao do cabecalho passava 9 px da borda. */
+    .header-actions .btn {
+        padding-inline: var(--space-md);
+        white-space: nowrap;
     }
 
     .sidebar {

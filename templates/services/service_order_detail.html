@@ -210,7 +210,9 @@
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h3>Checklist de Entrada</h3>
                 {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
-                <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('checklist-form-box').style.display = document.getElementById('checklist-form-box').style.display === 'none' ? 'block' : 'none'">
+                <button type="button" class="btn btn-sm btn-secondary" aria-controls="checklist-form-box"
+                    aria-expanded="{% if checklist %}false{% else %}true{% endif %}"
+                    onclick="const box = document.getElementById('checklist-form-box'); const open = box.style.display === 'none'; box.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', String(open));">
                     Editar Inspeção
                 </button>
                 {% endif %}
@@ -273,23 +275,23 @@
                         {% csrf_token %}
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); margin-bottom: var(--space-sm);">
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Quadro/Garfo</label>
+                                <label for="{{ checklist_form.frame_condition.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Quadro/Garfo</label>
                                 {{ checklist_form.frame_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Pneus/Rodas</label>
+                                <label for="{{ checklist_form.tires_condition.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Pneus/Rodas</label>
                                 {{ checklist_form.tires_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Freios</label>
+                                <label for="{{ checklist_form.brakes_condition.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Freios</label>
                                 {{ checklist_form.brakes_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Transmissão</label>
+                                <label for="{{ checklist_form.drivetrain_condition.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Transmissão</label>
                                 {{ checklist_form.drivetrain_condition }}
                             </div>
                             <div style="grid-column: span 2;">
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Suspensão</label>
+                                <label for="{{ checklist_form.suspension_condition.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Suspensão</label>
                                 {{ checklist_form.suspension_condition }}
                             </div>
                         </div>
@@ -303,7 +305,7 @@
                         </div>
 
                         <div style="margin-bottom: var(--space-sm);">
-                            <label style="font-size: 0.75rem; color: var(--color-text-muted);">Observações da Entrada</label>
+                            <label for="{{ checklist_form.observations.id_for_label }}" style="font-size: 0.75rem; color: var(--color-text-muted);">Observações da Entrada</label>
                             {{ checklist_form.observations }}
                         </div>
 
@@ -336,15 +338,15 @@
                       style="display: grid; grid-template-columns: 3fr 1fr 1fr auto; gap: var(--space-sm); align-items: end;">
                     {% csrf_token %}
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Item / Serviço</label>
+                        <label for="{{ item_form.product.id_for_label }}" style="font-size: 0.8rem; color: var(--color-text-muted);">Item / Serviço</label>
                         {{ item_form.product }}
                     </div>
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Qtd</label>
+                        <label for="{{ item_form.quantity.id_for_label }}" style="font-size: 0.8rem; color: var(--color-text-muted);">Qtd</label>
                         {{ item_form.quantity }}
                     </div>
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Preço Unit. (Opcional)</label>
+                        <label for="{{ item_form.unit_price.id_for_label }}" style="font-size: 0.8rem; color: var(--color-text-muted);">Preço Unit. (Opcional)</label>
                         {{ item_form.unit_price }}
                     </div>
                     <div style="display: flex; align-items: center; gap: var(--space-xs);">

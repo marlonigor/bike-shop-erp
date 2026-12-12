@@ -15,7 +15,8 @@
 <div class="card">
     <!-- Filtros -->
     <div style="display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); align-items: center;">
-        <select class="form-input" name="warehouse" hx-get="{% url 'stock:stock_list' %}" hx-trigger="change"
+        <label class="sr-only" for="stock-warehouse">Filtrar por depósito</label>
+        <select id="stock-warehouse" class="form-input" name="warehouse" hx-get="{% url 'stock:stock_list' %}" hx-trigger="change"
             hx-target="#stock-table" hx-include="[name='low_stock']" hx-indicator="#stock-filter-indicator" style="max-width: 200px;">
             <option value="">Todos os depósitos</option>
             {% for wh in warehouses %}

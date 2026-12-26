@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar - Bike Shop ERP</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/accessibility.css' %}">
+    <script>
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.add('light');
+        }
+    </script>
+</head>
+
+<body class="login-page">
+    <main id="main-content" class="login-main">
+        <div class="form-card login-card">
+            <h1 class="login-title">Bike Shop ERP</h1>
+            <p class="login-subtitle">Entre com seu usuário da loja.</p>
+
+            <form method="post" action="{% url 'login' %}" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                    {{ form.password }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+
+</html>

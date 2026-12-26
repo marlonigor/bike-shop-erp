@@ -19,9 +19,9 @@
         {% endif %}
 
         <!-- Bloco 1: Cliente & Depósito -->
-        <h3 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
             1. Identificação do Cliente e Origem
-        </h3>
+        </h2>
         <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
             <div class="form-group">
                 <label for="{{ form.customer.id_for_label }}">Cliente *</label>
@@ -36,9 +36,9 @@
         </div>
 
         <!-- Bloco 2: Bicicleta -->
-        <h3 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
             2. Dados da Bicicleta
-        </h3>
+        </h2>
         <div class="form-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
             <div class="form-group">
                 <label for="{{ form.bike_description.id_for_label }}">Bicicleta (Marca / Modelo / Cor) *</label>
@@ -58,9 +58,9 @@
         </div>
 
         <!-- Bloco 3: Diagnostico & Queixa -->
-        <h3 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
             3. Diagnóstico e Problema
-        </h3>
+        </h2>
         <div class="form-group" style="margin-bottom: var(--space-md);">
             <label for="{{ form.client_reported_defect.id_for_label }}">Problema Relatado pelo Cliente *</label>
             {{ form.client_reported_defect }}
@@ -73,9 +73,9 @@
         </div>
 
         <!-- Bloco 4: Responsavel & Prazos -->
-        <h3 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
             4. Atribuição e Prazo
-        </h3>
+        </h2>
         <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
             <div class="form-group">
                 <label for="{{ form.mechanic.id_for_label }}">Mecânico Responsável</label>

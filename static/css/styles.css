@@ -488,6 +488,7 @@ body::before {
     border-bottom: 1px solid var(--color-glass-border);
 }
 
+.card-header h2,
 .card-header h3 {
     font-size: 1.125rem;
     font-weight: 600;

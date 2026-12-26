@@ -1,5 +1,6 @@
 <div id="items-container">
     {% if items %}
+    <div class="table-scroll">
     <table class="table">
         <thead>
             <tr>
@@ -49,6 +50,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
     {% else %}
     <div class="empty-state" style="padding: var(--space-lg); text-align: center;">
         <p>Nenhuma peça ou serviço adicionado a esta OS ainda.</p>

@@ -130,12 +130,12 @@
 </div>
 
 <!-- Grid de Detalhes -->
-<div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-xl);">
+<div class="os-detail-grid">
     <!-- Coluna Lateral: Dados da Bike e Cliente -->
     <div>
         <div class="card" style="margin-bottom: var(--space-lg);">
             <div class="card-header">
-                <h3>Dados do Atendimento</h3>
+                <h2>Dados do Atendimento</h2>
             </div>
             <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-md);">
                 <div>
@@ -183,7 +183,7 @@
 
         <div class="card">
             <div class="card-header">
-                <h3>Relato e Diagnóstico</h3>
+                <h2>Relato e Diagnóstico</h2>
             </div>
             <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-md);">
                 <div>
@@ -208,7 +208,7 @@
         <!-- Card de Checklist de Entrada -->
         <div class="card" style="margin-top: var(--space-lg);">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h3>Checklist de Entrada</h3>
+                <h2>Checklist de Entrada</h2>
                 {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
                 <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('checklist-form-box').style.display = document.getElementById('checklist-form-box').style.display === 'none' ? 'block' : 'none'">
                     Editar Inspeção
@@ -271,39 +271,40 @@
                 <div id="checklist-form-box" style="display: {% if not checklist %}block{% else %}none{% endif %}; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-glass-border);">
                     <form method="post" action="{% url 'services:service_order_checklist_update' order.id %}">
                         {% csrf_token %}
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                        <div class="os-checklist-grid">
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Quadro/Garfo</label>
+                                <label class="field-label" for="{{ checklist_form.frame_condition.id_for_label }}">Quadro/Garfo</label>
                                 {{ checklist_form.frame_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Pneus/Rodas</label>
+                                <label class="field-label" for="{{ checklist_form.tires_condition.id_for_label }}">Pneus/Rodas</label>
                                 {{ checklist_form.tires_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Freios</label>
+                                <label class="field-label" for="{{ checklist_form.brakes_condition.id_for_label }}">Freios</label>
                                 {{ checklist_form.brakes_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Transmissão</label>
+                                <label class="field-label" for="{{ checklist_form.drivetrain_condition.id_for_label }}">Transmissão</label>
                                 {{ checklist_form.drivetrain_condition }}
                             </div>
-                            <div style="grid-column: span 2;">
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Suspensão</label>
+                            <div class="os-checklist-full">
+                                <label class="field-label" for="{{ checklist_form.suspension_condition.id_for_label }}">Suspensão</label>
                                 {{ checklist_form.suspension_condition }}
                             </div>
                         </div>
 
-                        <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-sm); font-size: 0.8rem;">
-                            <label>{{ checklist_form.has_computer }} GPS/Ciclocomputador</label>
-                            <label>{{ checklist_form.has_lights }} Farol/Lanterna</label>
-                            <label>{{ checklist_form.has_saddlebag }} Bolsa Selim</label>
-                            <label>{{ checklist_form.has_bottle_cage }} Suporte Garrafa</label>
-                            <label>{{ checklist_form.has_pedals }} Pedais</label>
-                        </div>
+                        <fieldset class="check-group">
+                            <legend class="field-label">Acessórios deixados</legend>
+                            <label class="check-label">{{ checklist_form.has_computer }} <span>GPS/Ciclocomputador</span></label>
+                            <label class="check-label">{{ checklist_form.has_lights }} <span>Farol/Lanterna</span></label>
+                            <label class="check-label">{{ checklist_form.has_saddlebag }} <span>Bolsa Selim</span></label>
+                            <label class="check-label">{{ checklist_form.has_bottle_cage }} <span>Suporte Garrafa</span></label>
+                            <label class="check-label">{{ checklist_form.has_pedals }} <span>Pedais</span></label>
+                        </fieldset>
 
                         <div style="margin-bottom: var(--space-sm);">
-                            <label style="font-size: 0.75rem; color: var(--color-text-muted);">Observações da Entrada</label>
+                            <label class="field-label" for="{{ checklist_form.observations.id_for_label }}">Observações da entrada</label>
                             {{ checklist_form.observations }}
                         </div>
 
@@ -321,7 +322,7 @@
     <div>
         <div class="card">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h3>Peças e Serviços da OS</h3>
+                <h2>Peças e Serviços da OS</h2>
             </div>
 
             <!-- Formulario Inline de Adicao de Item (se OS editavel) -->
@@ -333,18 +334,18 @@
                       hx-indicator="#add-item-spinner"
                       hx-disabled-elt="#btn-add-item"
                       @htmx:after-request="$el.reset()"
-                      style="display: grid; grid-template-columns: 3fr 1fr 1fr auto; gap: var(--space-sm); align-items: end;">
+                      class="os-add-item-form">
                     {% csrf_token %}
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Item / Serviço</label>
+                        <label class="field-label" for="{{ item_form.product.id_for_label }}">Item / Serviço</label>
                         {{ item_form.product }}
                     </div>
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Qtd</label>
+                        <label class="field-label" for="{{ item_form.quantity.id_for_label }}">Qtd</label>
                         {{ item_form.quantity }}
                     </div>
                     <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Preço Unit. (Opcional)</label>
+                        <label class="field-label" for="{{ item_form.unit_price.id_for_label }}">Preço unit. (opcional)</label>
                         {{ item_form.unit_price }}
                     </div>
                     <div style="display: flex; align-items: center; gap: var(--space-xs);">

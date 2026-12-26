@@ -1,0 +1,12 @@
+{% if order.status == 'APPROVED' %}
+<span class="badge badge-primary">Aprovada</span>
+{% elif order.status == 'IN_PROGRESS' %}
+<span class="badge badge-warning">Em manutenção</span>
+{% elif order.status == 'COMPLETED' %}
+<span class="badge badge-success">Concluída (Pronta)</span>
+{% elif order.status == 'CANCELLED' %}
+<span class="badge badge-danger">Cancelada</span>
+{% else %}
+<span class="badge">{{ order.get_status_display }}</span>
+{% endif %}
+{% if order.is_late %}<span class="badge badge-danger">Atrasada</span>{% endif %}

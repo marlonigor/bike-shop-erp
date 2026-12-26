@@ -69,7 +69,7 @@ Cada funcionario tem um usuario proprio, criado em `/admin/` > Usuarios. O grupo
 | Mecânico | Dashboard, Oficina e Clientes |
 | Gerente | Todos os modulos |
 
-Usuario sem grupo ve so o Dashboard. O mapa fica em `core/access.py`.
+Usuario sem grupo ve so o Dashboard. Valores de venda aparecem no Dashboard so para Caixa e Gerente. O mapa fica em `core/access.py`.
 
 ---
 
@@ -78,11 +78,15 @@ Usuario sem grupo ve so o Dashboard. O mapa fica em `core/access.py`.
 ### 1. Gestao de Ordens de Servico (Oficina)
 - Registro da bicicleta (marca, modelo, numero de quadro e queixa do cliente).
 - Adicao de pecas fisicas e servicos imateriais de mao de obra com calculo automatico de subtotais e descontos.
+- Numero sequencial por OS (`OS 0042`), busca por numero, telefone, cliente ou bike e filtro de atrasadas.
+- Edicao de diagnostico, mecanico, prazo e desconto ate a conclusao.
 - Maquina de estados auditada: `DRAFT` (Orcamento) -> `APPROVED` (Aprovada) -> `IN_PROGRESS` (Em Manutencao) -> `COMPLETED` (Concluida com baixa de estoque) -> `DELIVERED` (Entregue).
 
 ### 2. Frente de Caixa e PDV
 - Busca dinamica de produtos por nome ou SKU.
-- Selecao do deposito de saida com validacao de saldo em tempo real.
+- Leitor de codigo de barras: a leitura do SKU seguida de Enter adiciona o item.
+- Selecao do deposito de saida, lembrada no navegador, com validacao de saldo em tempo real.
+- Venda sem cadastro: o cliente padrao e `Consumidor final`.
 - Registro transacional da venda com garantia de atomicidade.
 
 ### 3. Estoque Multideposito

@@ -29,12 +29,14 @@ class ServiceOrderAdmin(admin.ModelAdmin):
     )
     list_filter = ('status', 'warehouse', 'mechanic', 'created_at')
     search_fields = (
+        'number',
         'bike_description',
         'bike_serial_number',
         'customer__name',
         'customer__document',
     )
     readonly_fields = (
+        'number',
         'total_services',
         'total_parts',
         'total_amount',
@@ -45,7 +47,7 @@ class ServiceOrderAdmin(admin.ModelAdmin):
 
     @admin.display(description='OS')
     def short_id(self, obj: ServiceOrder) -> str:
-        return f'OS-{str(obj.id)[:8]}'
+        return obj.code
 
 
 @admin.register(ServiceOrderItem)

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}OS-{{ order.id|truncatechars:8 }} - Bike Shop ERP{% endblock %}
-{% block page_title %}Ordem de Serviço OS-{{ order.id|truncatechars:8 }}{% endblock %}
+{% block title %}{{ order.code }} - Bike Shop ERP{% endblock %}
+{% block page_title %}{{ order.code }}{% endblock %}
 
 {% block header_actions %}
 <div style="display: flex; gap: var(--space-sm); align-items: center;">
@@ -9,7 +9,10 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
         Imprimir
     </button>
-    <a href="{% url 'services:service_order_list' %}" class="btn btn-secondary">Voltar para Lista</a>
+    {% if order.is_editable %}
+    <a href="{% url 'services:service_order_edit' order.id %}" class="btn btn-secondary">Editar OS</a>
+    {% endif %}
+    <a href="{% url 'services:service_order_list' %}" class="btn btn-secondary">Voltar</a>
 </div>
 {% endblock %}
 
@@ -18,25 +21,13 @@
 <div class="card" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md);">
     <div style="display: flex; align-items: center; gap: var(--space-md);">
         <div>
-            <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Status Atual:</span>
-            <div style="margin-top: 4px;">
-                {% if order.status == 'DRAFT' %}
-                <span class="badge" style="font-size: 0.95rem; padding: 6px 14px;">Orçamento</span>
-                {% elif order.status == 'APPROVED' %}
-                <span class="badge badge-primary" style="font-size: 0.95rem; padding: 6px 14px;">Aprovada</span>
-                {% elif order.status == 'IN_PROGRESS' %}
-                <span class="badge badge-warning" style="font-size: 0.95rem; padding: 6px 14px;">Em Manutenção</span>
-                {% elif order.status == 'COMPLETED' %}
-                <span class="badge badge-success" style="font-size: 0.95rem; padding: 6px 14px;">Concluída (Pronta)</span>
-                {% elif order.status == 'DELIVERED' %}
-                <span class="badge" style="font-size: 0.95rem; padding: 6px 14px; background: rgba(102, 126, 234, 0.2); color: #8b9ff5;">Entregue ao Cliente</span>
-                {% elif order.status == 'CANCELLED' %}
-                <span class="badge badge-danger" style="font-size: 0.95rem; padding: 6px 14px;">Cancelada</span>
-                {% endif %}
+            <span class="data-label">Status Atual:</span>
+            <div class="os-status">
+                {% include 'services/partials/order_status.html' %}
             </div>
         </div>
         <div style="border-left: 1px solid var(--color-glass-border); padding-left: var(--space-md);">
-            <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Data de Abertura:</span>
+            <span class="data-label">Data de Abertura:</span>
             <p style="font-weight: 500; margin-top: 4px;">{{ order.created_at|date:"d/m/Y H:i" }}</p>
         </div>
     </div>
@@ -48,19 +39,21 @@
             {% csrf_token %}
             <button type="submit" class="btn btn-primary">Aprovar Orçamento</button>
         </form>
-        <form method="post" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}">
+        <form method="post" class="os-cancel" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}"
+            data-confirm="Cancelar este orçamento? A OS não volta a abrir." data-confirm-label="Cancelar orçamento">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Deseja realmente reprovar/cancelar este orçamento?')">Cancelar</button>
+            <button type="submit" class="btn btn-danger-ghost">Cancelar orçamento</button>
         </form>
 
         {% elif order.status == 'APPROVED' %}
         <form method="post" action="{% url 'services:service_order_change_status' order.id 'IN_PROGRESS' %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-warning">Iniciar Manutenção</button>
+            <button type="submit" class="btn btn-primary">Iniciar Manutenção</button>
         </form>
-        <form method="post" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}">
+        <form method="post" class="os-cancel" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}"
+            data-confirm="Cancelar esta OS? Ela não volta a abrir." data-confirm-label="Cancelar OS">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Deseja cancelar esta ordem de serviço?')">Cancelar</button>
+            <button type="submit" class="btn btn-danger-ghost">Cancelar OS</button>
         </form>
 
         {% elif order.status == 'IN_PROGRESS' %}
@@ -95,16 +88,18 @@
                 </div>
             </div>
         </div>
-        <form method="post" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}">
+        <form method="post" class="os-cancel" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}"
+            data-confirm="Cancelar esta OS? Ela não volta a abrir." data-confirm-label="Cancelar OS">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Deseja cancelar esta OS?')">Cancelar</button>
+            <button type="submit" class="btn btn-danger-ghost">Cancelar OS</button>
         </form>
 
         {% elif order.status == 'COMPLETED' %}
         {% if not order.sale %}
-        <form method="post" action="{% url 'services:service_order_invoice' order.id %}">
+        <form method="post" action="{% url 'services:service_order_invoice' order.id %}" data-confirm-tone="primary"
+            data-confirm="Faturar e entregar esta OS? A venda de R$ {{ order.total_amount|floatformat:"2g" }} entra no caixa." data-confirm-label="Faturar e entregar">
             {% csrf_token %}
-            <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('Deseja faturar e entregar esta OS? Uma venda será registrada no sistema.')">
+            <button type="submit" class="btn btn-primary btn-lg">
                 Faturar e Entregar
             </button>
         </form>
@@ -112,13 +107,18 @@
         <a href="{% url 'services:service_order_receipt' order.id %}" class="btn btn-secondary" target="_blank">
             Imprimir Recibo
         </a>
+        {% if order.customer.whatsapp_number %}
+        <a href="https://wa.me/{{ order.customer.whatsapp_number }}?text={{ ready_message|urlencode:'' }}" class="btn btn-secondary"
+            target="_blank" rel="noopener noreferrer">Avisar no WhatsApp</a>
+        {% endif %}
         <form method="post" action="{% url 'services:service_order_change_status' order.id 'IN_PROGRESS' %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-secondary">Retornar p/ Bancada</button>
+            <button type="submit" class="btn btn-secondary">Voltar para a bancada</button>
         </form>
-        <form method="post" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}">
+        <form method="post" class="os-cancel" action="{% url 'services:service_order_change_status' order.id 'CANCELLED' %}"
+            data-confirm="Cancelar a OS concluída? As peças voltam para o estoque." data-confirm-label="Cancelar e estornar">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Cancelar a OS concluída irá estornar as peças para o estoque. Confirmar?')">Cancelar e Estornar</button>
+            <button type="submit" class="btn btn-danger-ghost">Cancelar e estornar</button>
         </form>
 
         {% elif order.status == 'DELIVERED' %}
@@ -130,23 +130,70 @@
 </div>
 
 <!-- Grid de Detalhes -->
-<div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-xl);">
+<div class="os-detail-grid">
+    <!-- Coluna Principal: Pecas e Servicos -->
+    <div>
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Peças e Serviços da OS</h2>
+            </div>
+
+            <!-- Formulario Inline de Adicao de Item (se OS editavel) -->
+            {% if order.is_editable %}
+            <div style="padding: var(--space-md); background: var(--color-bg-secondary); border-bottom: 1px solid var(--color-glass-border);">
+                <form hx-post="{% url 'services:service_order_add_item' order.id %}"
+                      hx-target="#items-container"
+                      hx-swap="outerHTML"
+                      hx-indicator="#add-item-spinner"
+                      hx-disabled-elt="#btn-add-item"
+                      @htmx:after-request="if ($event.detail.successful) $el.reset()"
+                      class="os-add-item-form">
+                    {% csrf_token %}
+                    <div>
+                        <label class="field-label" for="{{ item_form.product.id_for_label }}">Item / Serviço</label>
+                        {{ item_form.product }}
+                    </div>
+                    <div>
+                        <label class="field-label" for="{{ item_form.quantity.id_for_label }}">Qtd</label>
+                        {{ item_form.quantity }}
+                    </div>
+                    <div>
+                        <label class="field-label" for="{{ item_form.unit_price.id_for_label }}">Preço unit.</label>
+                        {{ item_form.unit_price }}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--space-xs);">
+                        <button type="submit" id="btn-add-item" class="btn btn-primary">
+                            + Adicionar
+                        </button>
+                        <div id="add-item-spinner" class="htmx-indicator spinner" style="width: 20px; height: 20px;"></div>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Tabela dos Itens da OS -->
+            <div class="card-body">
+                {% include "services/partials/order_items_table.html" %}
+            </div>
+        </div>
+    </div>
+
     <!-- Coluna Lateral: Dados da Bike e Cliente -->
     <div>
         <div class="card" style="margin-bottom: var(--space-lg);">
             <div class="card-header">
-                <h3>Dados do Atendimento</h3>
+                <h2>Dados do Atendimento</h2>
             </div>
             <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-md);">
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Cliente:</span>
+                    <span class="data-label">Cliente:</span>
                     <p style="font-weight: 600; font-size: 1.05rem;">{{ order.customer.name }}</p>
                     {% if order.customer.phone %}
                     <small style="color: var(--color-text-secondary);">Tel: {{ order.customer.phone }}</small>
                     {% endif %}
                 </div>
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Bicicleta:</span>
+                    <span class="data-label">Bicicleta:</span>
                     <p style="font-weight: 600;">{{ order.bike_description }}</p>
                     {% if order.bike_serial_number %}
                     <small style="color: var(--color-text-secondary);">Quadro: <code>{{ order.bike_serial_number }}</code></small>
@@ -154,28 +201,28 @@
                 </div>
                 {% if order.accessories_left %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Acessórios Deixados:</span>
+                    <span class="data-label">Acessórios Deixados:</span>
                     <p style="color: var(--color-text-secondary);">{{ order.accessories_left }}</p>
                 </div>
                 {% endif %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Mecânico Responsável:</span>
+                    <span class="data-label">Mecânico Responsável:</span>
                     <p>{% if order.mechanic %}{{ order.mechanic.get_full_name|default:order.mechanic.username }}{% else %}Não atribuído{% endif %}</p>
                 </div>
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Depósito de Origem:</span>
+                    <span class="data-label">Depósito de Origem:</span>
                     <p>{{ order.warehouse.name }}</p>
                 </div>
                 {% if order.estimated_delivery %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Previsão de Entrega:</span>
-                    <p style="font-weight: 500;">{{ order.estimated_delivery|date:"d/m/Y H:i" }}</p>
+                    <span class="data-label">Previsão de Entrega:</span>
+                    <p style="font-weight: 500;" {% if order.is_late %}class="text-danger"{% endif %}>{{ order.estimated_delivery|date:"d/m/Y H:i" }}</p>
                 </div>
                 {% endif %}
                 {% if order.sale %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Venda Vinculada:</span>
-                    <p style="font-weight: 600; color: var(--color-success);">Venda #{{ order.sale.id|slice:":8" }} (Faturada)</p>
+                    <span class="data-label">Venda Vinculada:</span>
+                    <p style="font-weight: 600; color: var(--color-success);">Venda #{{ order.sale.id|stringformat:"s"|slice:":8" }} (Faturada)</p>
                 </div>
                 {% endif %}
             </div>
@@ -183,22 +230,22 @@
 
         <div class="card">
             <div class="card-header">
-                <h3>Relato e Diagnóstico</h3>
+                <h2>Relato e Diagnóstico</h2>
             </div>
             <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-md);">
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Problema Relatado:</span>
+                    <span class="data-label">Problema Relatado:</span>
                     <p style="margin-top: 4px; white-space: pre-wrap;">{{ order.client_reported_defect }}</p>
                 </div>
                 {% if order.technical_diagnosis %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Diagnóstico Técnico:</span>
+                    <span class="data-label">Diagnóstico Técnico:</span>
                     <p style="margin-top: 4px; white-space: pre-wrap; color: var(--color-text-secondary);">{{ order.technical_diagnosis }}</p>
                 </div>
                 {% endif %}
                 {% if order.notes %}
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Observações Internas:</span>
+                    <span class="data-label">Observações Internas:</span>
                     <p style="margin-top: 4px; color: var(--color-text-muted);">{{ order.notes }}</p>
                 </div>
                 {% endif %}
@@ -206,13 +253,15 @@
         </div>
 
         <!-- Card de Checklist de Entrada -->
-        <div class="card" style="margin-top: var(--space-lg);">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h3>Checklist de Entrada</h3>
-                {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
-                <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('checklist-form-box').style.display = document.getElementById('checklist-form-box').style.display === 'none' ? 'block' : 'none'">
-                    Editar Inspeção
-                </button>
+        <div class="card" style="margin-top: var(--space-lg);" x-data="{ checklistOpen: {% if checklist %}false{% else %}true{% endif %} }">
+            <div class="card-header">
+                <h2>Checklist de Entrada</h2>
+                {% if order.is_editable %}
+                {% if checklist %}
+                <button type="button" class="btn btn-sm btn-secondary" aria-controls="checklist-form-box"
+                    :aria-expanded="checklistOpen.toString()" @click="checklistOpen = !checklistOpen"
+                    x-text="checklistOpen ? 'Fechar edição' : 'Editar inspeção'">Editar inspeção</button>
+                {% endif %}
                 {% endif %}
             </div>
             <div class="card-body">
@@ -262,48 +311,55 @@
                 {% endif %}
                 {% else %}
                 <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: var(--space-sm);">
-                    Checklist de entrada não preenchido.
+                    Registre o estado da bike antes de começar. Protege a loja e o cliente.
                 </p>
                 {% endif %}
 
                 <!-- Formulario Expansivel para Preenchimento -->
-                {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
-                <div id="checklist-form-box" style="display: {% if not checklist %}block{% else %}none{% endif %}; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-glass-border);">
+                {% if order.is_editable %}
+                <div id="checklist-form-box" class="checklist-form" x-show="checklistOpen"{% if checklist %} x-cloak{% endif %}>
                     <form method="post" action="{% url 'services:service_order_checklist_update' order.id %}">
                         {% csrf_token %}
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                        {% if not checklist %}
+                        <button type="button" class="btn btn-sm btn-secondary checklist-shortcut"
+                            @click="$root.querySelectorAll('.os-checklist-grid select').forEach((field) => { if (!field.value) field.value = 'OK' })">
+                            Conferi: tudo em bom estado
+                        </button>
+                        {% endif %}
+                        <div class="os-checklist-grid">
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Quadro/Garfo</label>
+                                <label class="field-label" for="{{ checklist_form.frame_condition.id_for_label }}">Quadro/Garfo</label>
                                 {{ checklist_form.frame_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Pneus/Rodas</label>
+                                <label class="field-label" for="{{ checklist_form.tires_condition.id_for_label }}">Pneus/Rodas</label>
                                 {{ checklist_form.tires_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Freios</label>
+                                <label class="field-label" for="{{ checklist_form.brakes_condition.id_for_label }}">Freios</label>
                                 {{ checklist_form.brakes_condition }}
                             </div>
                             <div>
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Transmissão</label>
+                                <label class="field-label" for="{{ checklist_form.drivetrain_condition.id_for_label }}">Transmissão</label>
                                 {{ checklist_form.drivetrain_condition }}
                             </div>
-                            <div style="grid-column: span 2;">
-                                <label style="font-size: 0.75rem; color: var(--color-text-muted);">Suspensão</label>
+                            <div class="os-checklist-full">
+                                <label class="field-label" for="{{ checklist_form.suspension_condition.id_for_label }}">Suspensão</label>
                                 {{ checklist_form.suspension_condition }}
                             </div>
                         </div>
 
-                        <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-sm); font-size: 0.8rem;">
-                            <label>{{ checklist_form.has_computer }} GPS/Ciclocomputador</label>
-                            <label>{{ checklist_form.has_lights }} Farol/Lanterna</label>
-                            <label>{{ checklist_form.has_saddlebag }} Bolsa Selim</label>
-                            <label>{{ checklist_form.has_bottle_cage }} Suporte Garrafa</label>
-                            <label>{{ checklist_form.has_pedals }} Pedais</label>
-                        </div>
+                        <fieldset class="check-group">
+                            <legend class="field-label">Acessórios deixados</legend>
+                            <label class="check-label">{{ checklist_form.has_computer }} <span>GPS/Ciclocomputador</span></label>
+                            <label class="check-label">{{ checklist_form.has_lights }} <span>Farol/Lanterna</span></label>
+                            <label class="check-label">{{ checklist_form.has_saddlebag }} <span>Bolsa Selim</span></label>
+                            <label class="check-label">{{ checklist_form.has_bottle_cage }} <span>Suporte Garrafa</span></label>
+                            <label class="check-label">{{ checklist_form.has_pedals }} <span>Pedais</span></label>
+                        </fieldset>
 
                         <div style="margin-bottom: var(--space-sm);">
-                            <label style="font-size: 0.75rem; color: var(--color-text-muted);">Observações da Entrada</label>
+                            <label class="field-label" for="{{ checklist_form.observations.id_for_label }}">Observações da entrada</label>
                             {{ checklist_form.observations }}
                         </div>
 
@@ -313,53 +369,6 @@
                     </form>
                 </div>
                 {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Coluna Principal: Pecas e Servicos -->
-    <div>
-        <div class="card">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h3>Peças e Serviços da OS</h3>
-            </div>
-
-            <!-- Formulario Inline de Adicao de Item (se OS editavel) -->
-            {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
-            <div style="padding: var(--space-md); background: var(--color-bg-secondary); border-bottom: 1px solid var(--color-glass-border);">
-                <form hx-post="{% url 'services:service_order_add_item' order.id %}"
-                      hx-target="#items-container"
-                      hx-swap="outerHTML"
-                      hx-indicator="#add-item-spinner"
-                      hx-disabled-elt="#btn-add-item"
-                      @htmx:after-request="$el.reset()"
-                      style="display: grid; grid-template-columns: 3fr 1fr 1fr auto; gap: var(--space-sm); align-items: end;">
-                    {% csrf_token %}
-                    <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Item / Serviço</label>
-                        {{ item_form.product }}
-                    </div>
-                    <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Qtd</label>
-                        {{ item_form.quantity }}
-                    </div>
-                    <div>
-                        <label style="font-size: 0.8rem; color: var(--color-text-muted);">Preço Unit. (Opcional)</label>
-                        {{ item_form.unit_price }}
-                    </div>
-                    <div style="display: flex; align-items: center; gap: var(--space-xs);">
-                        <button type="submit" id="btn-add-item" class="btn btn-primary">
-                            + Adicionar
-                        </button>
-                        <div id="add-item-spinner" class="htmx-indicator spinner" style="width: 20px; height: 20px;"></div>
-                    </div>
-                </form>
-            </div>
-            {% endif %}
-
-            <!-- Tabela dos Itens da OS -->
-            <div class="card-body">
-                {% include "services/partials/order_items_table.html" %}
             </div>
         </div>
     </div>

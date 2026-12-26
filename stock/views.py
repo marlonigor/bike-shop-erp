@@ -11,9 +11,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import Product
 from core.exceptions import InsufficientStockError
+from core.pagination import paginate
 
 from .forms import StockAdjustmentForm
-from .models import Stock, StockMovement, Warehouse
+from .models import LOW_STOCK_LIMIT, Stock, StockMovement, Warehouse
 from .services import StockService
 
 
@@ -21,13 +22,13 @@ def _hx_or_redirect(
     request: HttpRequest, trigger: str, redirect_to: str, message: str | None = None
 ) -> HttpResponse:
     """Retorna 204 com trigger para HTMX ou redireciona a navegacao padrao com mensagem."""
-    if message:
-        messages.success(request, message)
     if request.headers.get('HX-Request'):
         payload: dict[str, Any] = {trigger: True}
         if message:
             payload['showToast'] = {'message': message, 'type': 'success'}
         return HttpResponse(status=204, headers={'HX-Trigger': json.dumps(payload)})
+    if message:
+        messages.success(request, message)
     return redirect(redirect_to)
 
 
@@ -35,7 +36,9 @@ def _filter_stocks(
     request: HttpRequest,
 ) -> tuple[QuerySet[Stock], list[Warehouse], str | None, str | None]:
     """Aplica filtros por deposito e alerta de estoque baixo."""
-    stocks = Stock.objects.select_related('product', 'warehouse').order_by('product__name')
+    stocks = Stock.objects.select_related('product', 'warehouse').order_by(
+        'product__name', 'warehouse__name'
+    )
     warehouses = list(Warehouse.objects.all())
     warehouse_filter = request.GET.get('warehouse')
     if warehouse_filter:
@@ -44,15 +47,17 @@ def _filter_stocks(
         wh.is_selected = str(wh.id) == warehouse_filter
     low_stock = request.GET.get('low_stock')
     if low_stock:
-        stocks = stocks.filter(quantity__lt=10)
+        stocks = stocks.filter(quantity__lt=LOW_STOCK_LIMIT)
     return stocks, warehouses, warehouse_filter, low_stock
 
 
 def stock_list(request: HttpRequest) -> HttpResponse:
     """Lista o saldo de estoque com suporte a filtros e atualizacao HTMX."""
     stocks, warehouses, wh_filter, low_stock = _filter_stocks(request)
+    page_obj = paginate(request, stocks)
     context = {
-        'stocks': stocks,
+        'stocks': page_obj.object_list,
+        'page_obj': page_obj,
         'warehouses': warehouses,
         'selected_warehouse': wh_filter,
         'low_stock': low_stock,
@@ -95,11 +100,11 @@ def stock_movement(request: HttpRequest) -> HttpResponse:
         msg = f"{action_name} de {quantity} un do produto '{product.name}' registrada com sucesso!"
         return _hx_or_redirect(request, 'stockListChanged', 'stock:stock_list', message=msg)
     except (InsufficientStockError, ValueError) as e:
-        messages.error(request, str(e))
         context = {
             'products': Product.objects.filter(active=True),
             'warehouses': Warehouse.objects.all(),
             'error': str(e),
+            'submitted': request.POST,
         }
         return render(request, 'stock/stock_movement.html', context, status=400)
 

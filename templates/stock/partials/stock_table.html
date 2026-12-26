@@ -1,4 +1,5 @@
 {% if stocks %}
+<div class="table-scroll">
 <table class="table">
     <thead>
         <tr>
@@ -35,6 +36,9 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
+{% url 'stock:stock_list' as list_url %}
+{% include 'partials/pagination.html' with target='#stock-table' %}
 {% else %}
 <div class="empty-state">
     <p>Nenhum registro de estoque encontrado.</p>

@@ -19,7 +19,7 @@
 
     <div class="filter-item">
         <label for="filter-product">Produto</label>
-        <select id="filter-product" name="product">
+        <select id="filter-product" name="product" class="select2">
             <option value="">Todos os produtos</option>
             {% for prod in products %}
             <option value="{{ prod.id }}" {% if prod.is_selected %}selected{% endif %}>

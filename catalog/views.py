@@ -9,6 +9,9 @@ from django.db.models import IntegerField, ProtectedError, Q, QuerySet, Sum, Val
 from django.db.models.functions import Coalesce
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from core.pagination import paginate
 
 from .forms import BrandForm, CategoryForm, ProductForm
 from .models import Brand, Category, Product
@@ -33,13 +36,13 @@ def _hx_or_redirect(
     request: HttpRequest, trigger: str, redirect_to: str, message: str | None = None
 ) -> HttpResponse:
     """Retorna 204 com trigger para HTMX ou redireciona a navegacao padrao com mensagem."""
-    if message:
-        messages.success(request, message)
     if request.headers.get('HX-Request'):
         payload: dict[str, Any] = {trigger: True}
         if message:
             payload['showToast'] = {'message': message, 'type': 'success'}
         return HttpResponse(status=204, headers={'HX-Trigger': json.dumps(payload)})
+    if message:
+        messages.success(request, message)
     return redirect(redirect_to)
 
 
@@ -100,9 +103,6 @@ def _filter_products_by_availability(
     """
     if not availability:
         return products
-    products = products.annotate(
-        total_stock=Coalesce(Sum('stocks__quantity'), Value(0), output_field=IntegerField())
-    )
     if availability == 'IN_STOCK':
         return products.filter(Q(is_service=True) | Q(total_stock__gt=0))
     return products.filter(is_service=False, total_stock__lte=0)
@@ -113,8 +113,12 @@ def _filter_products(
 ) -> tuple[QuerySet[Product], list[Category], _ProductListFilters]:
     """Aplica busca, categoria, preço e disponibilidade à listagem de produtos."""
     filters = _extract_product_filters(request)
-    products: QuerySet[Product] = Product.objects.select_related('category', 'brand').order_by(
-        'name'
+    products: QuerySet[Product] = (
+        Product.objects.select_related('category', 'brand')
+        .annotate(
+            total_stock=Coalesce(Sum('stocks__quantity'), Value(0), output_field=IntegerField())
+        )
+        .order_by('-active', 'name')
     )
     categories = list(Category.objects.all())
     if filters.category_id:
@@ -130,10 +134,12 @@ def _filter_products(
 
 
 def product_list(request: HttpRequest) -> HttpResponse:
-    """Lista produtos ativos com suporte a filtros e renderizacao parcial HTMX."""
+    """Lista produtos, ativos primeiro, com suporte a filtros e renderizacao parcial HTMX."""
     products, categories, filters = _filter_products(request)
+    page_obj = paginate(request, products)
     context = {
-        'products': products,
+        'products': page_obj.object_list,
+        'page_obj': page_obj,
         'categories': categories,
         'selected_category': filters.category_id,
         'search': filters.search,
@@ -188,6 +194,16 @@ def product_delete(request: HttpRequest, pk: uuid.UUID) -> HttpResponse:
     product.active = False
     product.save()
     msg = f"Produto '{product.name}' desativado com sucesso."
+    return _hx_or_redirect(request, 'productListChanged', 'catalog:product_list', message=msg)
+
+
+@require_POST
+def product_restore(request: HttpRequest, pk: uuid.UUID) -> HttpResponse:
+    """Reativa um produto desativado."""
+    product = get_object_or_404(Product, pk=pk)
+    product.active = True
+    product.save()
+    msg = f"Produto '{product.name}' reativado."
     return _hx_or_redirect(request, 'productListChanged', 'catalog:product_list', message=msg)
 
 

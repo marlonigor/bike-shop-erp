@@ -149,5 +149,5 @@ class TestSalesService:
         )
         SalesService.create_sale_from_service_order(order)
 
-        with pytest.raises(ValueError, match='ja possui faturamento'):
+        with pytest.raises(ValueError, match='já foi faturada'):
             SalesService.create_sale_from_service_order(order)

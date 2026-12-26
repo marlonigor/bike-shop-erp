@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {% load static %}
 <html lang="pt-BR"
-    x-data="{ sidebarOpen: window.matchMedia('(min-width: 769px)').matches, darkMode: localStorage.getItem('darkMode') !== 'false' }"
+    x-data="{ sidebarOpen: window.matchMedia('(min-width: 769px)').matches, darkMode: window.prefersDarkTheme }"
     :class="{ 'light': !darkMode }">
 
 <head>
@@ -10,17 +10,12 @@
     <meta name="description" content="Bike Shop ERP - Sistema de Gestao para Lojas de Bicicletas">
     <title>{% block title %}Bike Shop ERP{% endblock %}</title>
 
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.10.min.js' %}"></script>
     <!-- Alpine.js -->
     <script defer src="{% static 'vendor/alpinejs-3.14.9.min.js' %}"></script>
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-    <link rel="stylesheet" href="{% static 'css/accessibility.css' %}">
+    <script defer src="{% static 'js/app.js' %}"></script>
+    {% include 'partials/head_assets.html' %}
 </head>
 
 <body class="app-container" :class="{ 'sidebar-collapsed': !sidebarOpen }"
@@ -57,6 +52,36 @@
                 </span>
                 <span class="nav-text">Dashboard</span>
             </a>
+            {% if can_access.sales %}
+            <a href="{% url 'sales:pdv' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'pdv' %}active{% endif %}"
+                {% if request.resolver_match.url_name == 'pdv' %}aria-current="page"{% endif %}>
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                </span>
+                <span class="nav-text">PDV</span>
+            </a>
+            {% endif %}
+            {% if can_access.services %}
+            <a href="{% url 'services:service_order_list' %}"
+                class="nav-item {% if request.resolver_match.app_name == 'services' %}active{% endif %}"
+                {% if request.resolver_match.app_name == 'services' %}aria-current="page"{% endif %}>
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
+                <span class="nav-text">Oficina</span>
+            </a>
+            {% endif %}
+            {% if can_access.customers %}
+            <a href="{% url 'customers:customer_list' %}"
+                class="nav-item {% if request.resolver_match.app_name == 'customers' %}active{% endif %}"
+                {% if request.resolver_match.app_name == 'customers' %}aria-current="page"{% endif %}>
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span class="nav-text">Clientes</span>
+            </a>
+            {% endif %}
             {% if can_access.catalog %}
             <a href="{% url 'catalog:product_list' %}"
                 class="nav-item {% if 'product' in request.resolver_match.url_name %}active{% endif %}"
@@ -65,6 +90,16 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                 </span>
                 <span class="nav-text">Produtos</span>
+            </a>
+            {% endif %}
+            {% if can_access.stock %}
+            <a href="{% url 'stock:stock_list' %}"
+                class="nav-item {% if request.resolver_match.app_name == 'stock' %}active{% endif %}"
+                {% if request.resolver_match.app_name == 'stock' %}aria-current="page"{% endif %}>
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1"/><path d="M18 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"/><circle cx="8" cy="12" r="2"/></svg>
+                </span>
+                <span class="nav-text">Estoque</span>
             </a>
             {% endif %}
             {% if can_access.catalog %}
@@ -85,46 +120,6 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
                 </span>
                 <span class="nav-text">Marcas</span>
-            </a>
-            {% endif %}
-            {% if can_access.sales %}
-            <a href="{% url 'sales:pdv' %}"
-                class="nav-item {% if request.resolver_match.url_name == 'pdv' %}active{% endif %}"
-                {% if request.resolver_match.url_name == 'pdv' %}aria-current="page"{% endif %}>
-                <span class="nav-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                </span>
-                <span class="nav-text">PDV</span>
-            </a>
-            {% endif %}
-            {% if can_access.services %}
-            <a href="{% url 'services:service_order_list' %}"
-                class="nav-item {% if 'service' in request.resolver_match.url_name %}active{% endif %}"
-                {% if 'service' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
-                <span class="nav-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                </span>
-                <span class="nav-text">Oficina</span>
-            </a>
-            {% endif %}
-            {% if can_access.stock %}
-            <a href="{% url 'stock:stock_list' %}"
-                class="nav-item {% if 'stock' in request.resolver_match.url_name %}active{% endif %}"
-                {% if 'stock' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
-                <span class="nav-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1"/><path d="M18 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"/><circle cx="8" cy="12" r="2"/></svg>
-                </span>
-                <span class="nav-text">Estoque</span>
-            </a>
-            {% endif %}
-            {% if can_access.customers %}
-            <a href="{% url 'customers:customer_list' %}"
-                class="nav-item {% if 'customers' in request.resolver_match.url_name %}active{% endif %}"
-                {% if 'customers' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
-                <span class="nav-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </span>
-                <span class="nav-text">Clientes</span>
             </a>
             {% endif %}
         </nav>
@@ -179,6 +174,17 @@
     <!-- Toast Container -->
     <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <!-- Confirmacao unica para acoes que nao tem volta (static/js/app.js) -->
+    <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-dialog-message">
+        <form method="dialog">
+            <p id="confirm-dialog-message" data-confirm-message></p>
+            <div class="modal-actions">
+                <button type="submit" value="" class="btn btn-secondary" autofocus>Voltar</button>
+                <button type="submit" value="accept" class="btn btn-danger" data-confirm-accept>Confirmar</button>
+            </div>
+        </form>
+    </dialog>
+
     <!-- Toast Script -->
     <script>
         function trapModalFocus(event, dialog) {
@@ -202,8 +208,8 @@
 
         document.body.addEventListener('showToast', function (evt) {
             const detail = evt.detail || {};
-            const message = typeof detail === 'string' ? detail : (detail.message || 'Operacao realizada');
-            const type = detail.type || 'success';
+            const message = typeof detail === 'string' ? detail : (detail.message || 'Operação realizada');
+            const type = detail.type === 'danger' ? 'error' : (detail.type || 'success');
             const toast = document.createElement('div');
             toast.className = 'toast toast-' + type;
 
@@ -219,13 +225,14 @@
             closeBtn.onclick = () => toast.remove();
             toast.appendChild(closeBtn);
 
-            document.getElementById('toast-container').appendChild(toast);
-            if (type !== 'error') {
-                setTimeout(() => {
-                    toast.classList.add('toast-exit');
-                    setTimeout(() => toast.remove(), 300);
-                }, 3500);
-            }
+            // Um erro novo substitui o anterior: pilha de avisos cobre botoes.
+            const container = document.getElementById('toast-container');
+            if (type === 'error') container.querySelectorAll('.toast-error').forEach((old) => old.remove());
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, type === 'error' ? 8000 : 3500);
         });
     </script>
     {% if messages %}

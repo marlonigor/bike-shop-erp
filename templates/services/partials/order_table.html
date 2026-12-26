@@ -1,4 +1,5 @@
 {% if orders %}
+<div class="table-scroll">
 <table class="table">
     <thead>
         <tr>
@@ -6,6 +7,7 @@
             <th>Cliente</th>
             <th>Bicicleta</th>
             <th>Status</th>
+            <th>Prazo</th>
             <th>Mecânico</th>
             <th class="text-right">Total</th>
             <th class="text-center">Ações</th>
@@ -14,8 +16,8 @@
     <tbody>
         {% for order in orders %}
         <tr>
-            <td><code>OS-{{ order.id|truncatechars:8 }}</code></td>
-            <td><strong>{{ order.customer.name }}</strong></td>
+            <td><a class="row-link order-code" href="{% url 'services:service_order_detail' order.pk %}">{{ order.code }}</a></td>
+            <td><strong>{{ order.customer.name }}</strong>{% if order.customer.phone %}<small class="muted block">{{ order.customer.phone }}</small>{% endif %}</td>
             <td>
                 <span>{{ order.bike_description }}</span>
                 {% if order.bike_serial_number %}
@@ -23,37 +25,26 @@
                 {% endif %}
             </td>
             <td>
-                {% if order.status == 'DRAFT' %}
-                <span class="badge">Orçamento</span>
-                {% elif order.status == 'APPROVED' %}
-                <span class="badge badge-primary">Aprovada</span>
-                {% elif order.status == 'IN_PROGRESS' %}
-                <span class="badge badge-warning">Em Manutenção</span>
-                {% elif order.status == 'COMPLETED' %}
-                <span class="badge badge-success">Concluída</span>
-                {% elif order.status == 'DELIVERED' %}
-                <span class="badge" style="background: rgba(102, 126, 234, 0.2); color: #8b9ff5;">Entregue</span>
-                {% if order.sale %}
-                <span class="badge badge-success" style="font-size: 0.7rem; margin-top: 2px; display: block;">Faturada</span>
-                {% endif %}
-                {% elif order.status == 'CANCELLED' %}
-                <span class="badge badge-danger">Cancelada</span>
-                {% endif %}
+                {% include 'services/partials/order_status.html' %}
             </td>
+            <td class="nowrap">{{ order.estimated_delivery|date:"d/m H:i"|default:"Sem prazo" }}</td>
             <td>{% if order.mechanic %}{{ order.mechanic.get_full_name|default:order.mechanic.username }}{% else %}Não atribuído{% endif %}</td>
-            <td class="text-right font-bold">R$ {{ order.total_amount|floatformat:2 }}</td>
+            <td class="text-right font-bold">R$ {{ order.total_amount|floatformat:"2g" }}</td>
             <td class="text-center actions">
-                <a href="{% url 'services:service_order_detail' order.pk %}" class="btn btn-sm btn-secondary">
-                    Abrir OS
+                <a href="{% url 'services:service_order_detail' order.pk %}" class="btn btn-sm btn-secondary" aria-label="Abrir {{ order.code }}">
+                    Abrir
                 </a>
             </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
+{% url 'services:service_order_list' as list_url %}
+{% include 'partials/pagination.html' with target='#orders-table' %}
 {% else %}
 <div class="empty-state">
     <p>Nenhuma ordem de serviço encontrada.</p>
-    <a href="{% url 'services:service_order_create' %}" class="btn btn-primary">Abrir primeira OS</a>
+    <a href="{% url 'services:service_order_create' %}" class="btn btn-primary">Abrir nova OS</a>
 </div>
 {% endif %}

@@ -16,10 +16,10 @@
 
         <div class="form-group">
             <label for="product_id">Produto *</label>
-            <select id="product_id" name="product_id" required>
+            <select id="product_id" name="product_id" class="select2" required>
                 <option value="">Selecione o produto...</option>
                 {% for product in products %}
-                <option value="{{ product.id }}">{{ product.name }} ({{ product.sku }})</option>
+                <option value="{{ product.id }}" {% if submitted.product_id == product.id|stringformat:"s" %}selected{% endif %}>{{ product.name }} ({{ product.sku }})</option>
                 {% endfor %}
             </select>
         </div>
@@ -29,7 +29,7 @@
             <select id="warehouse_id" name="warehouse_id" required>
                 <option value="">Selecione o depósito...</option>
                 {% for wh in warehouses %}
-                <option value="{{ wh.id }}">{{ wh.name }}</option>
+                <option value="{{ wh.id }}" {% if submitted.warehouse_id == wh.id|stringformat:"s" %}selected{% endif %}>{{ wh.name }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -39,24 +39,24 @@
                 <label for="movement_type">Tipo *</label>
                 <select id="movement_type" name="movement_type" required>
                     <option value="IN">Entrada</option>
-                    <option value="OUT">Saida</option>
+                    <option value="OUT" {% if submitted.movement_type == 'OUT' %}selected{% endif %}>Saída</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label for="quantity">Quantidade *</label>
-                <input type="number" id="quantity" name="quantity" min="1" required placeholder="0">
+                <input type="number" id="quantity" name="quantity" min="1" required placeholder="0" value="{{ submitted.quantity }}">
             </div>
         </div>
 
         <div class="form-group">
             <label for="reason">Motivo</label>
             <textarea id="reason" name="reason" rows="2"
-                placeholder="Ex: Compra de fornecedor, ajuste de inventário..."></textarea>
+                placeholder="Ex: Compra de fornecedor, ajuste de inventário...">{{ submitted.reason }}</textarea>
         </div>
 
         <div class="form-actions">
-            <a href="{% url 'stock:stock_list' %}" class="btn">Cancelar</a>
+            <a href="{% url 'stock:stock_list' %}" class="btn btn-secondary">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar Movimentação</button>
         </div>
     </form>

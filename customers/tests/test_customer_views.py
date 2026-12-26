@@ -72,7 +72,7 @@ class TestCustomerViews:
         response = client.post(url, data, headers={'HX-Request': 'true'})
         assert response.status_code == 200
         assert 'Carlos PDV' in response.content.decode()
-        assert 'customerCreated' in response.headers['HX-Trigger']
+        assert 'customerCreated' in response.headers['HX-Trigger-After-Swap']
         assert Customer.objects.filter(name='Carlos PDV').exists()
 
     def test_customer_create_pdv_source_keeps_invalid_data_in_modal(self, client) -> None:

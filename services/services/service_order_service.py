@@ -5,6 +5,7 @@ Encapsula abertura, adicao de pecas/servicos, aprovacao e baixa de estoque de pe
 
 import uuid
 from decimal import Decimal
+from typing import Any
 
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -73,6 +74,22 @@ class ServiceOrderService:
             notes=notes,
             status=ServiceOrder.Status.DRAFT,
         )
+
+    @staticmethod
+    @transaction.atomic
+    def update_order(order: ServiceOrder, changes: dict[str, Any]) -> ServiceOrder:
+        """Altera os dados cadastrais da OS e recalcula o total, por causa do desconto."""
+        locked_order = ServiceOrder.objects.select_for_update().get(id=order.id)
+        if not locked_order.is_editable:
+            raise ValueError(
+                f'A {locked_order.code} está {locked_order.get_status_display().lower()} '
+                'e não aceita edição.'
+            )
+        for field, value in changes.items():
+            setattr(locked_order, field, value)
+        locked_order.save(update_fields=[*changes, 'updated_at'])
+        locked_order.recalculate_totals()
+        return locked_order
 
     @staticmethod
     @transaction.atomic

@@ -39,7 +39,7 @@ def _validate_order_for_invoicing(order: 'ServiceOrder') -> None:
             allowed={'COMPLETED', 'DELIVERED'},
         )
     if hasattr(order, 'sale') and order.sale is not None:
-        raise ValueError(f'A OS {order.id} ja possui faturamento na Venda {order.sale.id}.')
+        raise ValueError(f'A {order.code} já foi faturada.')
 
 
 class SalesService:
@@ -111,7 +111,7 @@ class SalesService:
     def create_sale_from_service_order(order: 'ServiceOrder', notes: str = '') -> Sale:
         """Gera uma venda formal no PDV a partir de uma OS sem duplicar baixa de estoque."""
         _validate_order_for_invoicing(order)
-        default_notes = notes or f'Faturamento referente a OS {str(order.id)[:8]}'
+        default_notes = notes or f'Faturamento referente a {order.code}'
         sale = Sale.objects.create(
             customer=order.customer,
             warehouse=order.warehouse,

@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib.auth.models import User
+from django.utils.formats import number_format
 
 from catalog.models import Product
 from customers.models import Customer
@@ -62,7 +63,7 @@ class ServiceOrderForm(forms.ModelForm):
                 }
             ),
             'estimated_delivery': forms.DateTimeInput(
-                attrs={'class': 'form-control', 'type': 'datetime-local'}
+                attrs={'class': 'form-control', 'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'
             ),
             'discount': forms.NumberInput(
                 attrs={'class': 'form-control', 'step': '0.01', 'min': '0.00'}
@@ -84,10 +85,16 @@ class ServiceOrderForm(forms.ModelForm):
             'first_name'
         )
         self.fields['mechanic'].required = False
+        self.fields['customer'].empty_label = 'Selecione o cliente'
+        self.fields['warehouse'].empty_label = 'Selecione o depósito'
+        self.fields['mechanic'].empty_label = 'Sem mecânico definido'
         self.fields['technical_diagnosis'].required = False
         self.fields['accessories_left'].required = False
         self.fields['estimated_delivery'].required = False
         self.fields['discount'].required = False
+        self.fields['mechanic'].label_from_instance = lambda user: (
+            user.get_full_name() or user.username
+        )
         self.fields['notes'].required = False
 
 
@@ -96,7 +103,7 @@ class ProductModelChoiceField(forms.ModelChoiceField):
 
     def label_from_instance(self, obj: Product) -> str:
         tag = '[Serviço]' if obj.is_service else '[Peça]'
-        return f'{tag} {obj.name} - R$ {obj.price:.2f}'
+        return f'{tag} {obj.name} - R$ {number_format(obj.price, 2, force_grouping=True)}'
 
 
 class ServiceOrderItemForm(forms.ModelForm):
@@ -115,7 +122,7 @@ class ServiceOrderItemForm(forms.ModelForm):
                 attrs={'class': 'form-control', 'min': '1', 'value': '1'}
             ),
             'unit_price': forms.NumberInput(
-                attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'Preço tabela'}
+                attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'Tabela'}
             ),
             'notes': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': 'Observações do item'}
@@ -127,6 +134,7 @@ class ServiceOrderItemForm(forms.ModelForm):
         self.fields['product'].queryset = Product.objects.filter(active=True).order_by(
             'is_service', 'name'
         )
+        self.fields['product'].empty_label = 'Selecione a peça ou serviço'
         self.fields['unit_price'].required = False
         self.fields['notes'].required = False
 
@@ -143,6 +151,14 @@ class ServiceOrderItemForm(forms.ModelForm):
 
 class ServiceOrderChecklistForm(forms.ModelForm):
     """Formulario para inspecao tecnica e preenchimento de checklist de entrada da bike."""
+
+    CONDITION_FIELDS = (
+        'frame_condition',
+        'tires_condition',
+        'brakes_condition',
+        'drivetrain_condition',
+        'suspension_condition',
+    )
 
     class Meta:
         model = ServiceOrderChecklist
@@ -173,3 +189,15 @@ class ServiceOrderChecklistForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Checklist novo comeca vazio: um padrao "Bom Estado" registraria uma inspecao
+        # que ninguem fez.
+        if self.instance._state.adding:
+            for name in self.CONDITION_FIELDS:
+                self.initial[name] = ''
+                self.fields[name].choices = [
+                    ('', 'Selecione'),
+                    *ServiceOrderChecklist.Condition.choices,
+                ]

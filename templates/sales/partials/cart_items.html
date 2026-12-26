@@ -1,12 +1,12 @@
 {% if cart %}
+<div class="table-scroll">
 <table class="table cart-table">
     <thead>
         <tr>
             <th>Produto</th>
             <th class="text-center">Qtd</th>
-            <th class="text-right">Unit.</th>
             <th class="text-right">Subtotal</th>
-            <th class="text-center" style="width: 50px;"></th>
+            <th style="width: 50px;"><span class="sr-only">Remover</span></th>
         </tr>
     </thead>
     <tbody>
@@ -15,16 +15,16 @@
             <td>
                 <span class="item-name">{{ item.name }}</span>
                 <span class="item-sku">{{ item.sku }}</span>
+                <span class="item-sku">R$ {{ item.unit_price|floatformat:"2g" }} cada</span>
             </td>
             <td class="text-center">
                 <label class="sr-only" for="cart-quantity-{{ item.product_id }}">Quantidade de {{ item.name }}</label>
                 <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="qty-input qty-inline"
                     id="cart-quantity-{{ item.product_id }}"
                     hx-post="{% url 'sales:cart_update' %}" hx-target="#cart-items" hx-swap="innerHTML"
-                    hx-trigger="change" hx-include="this" hx-vals='{"product_id": "{{ item.product_id }}"}'>
+                    hx-trigger="change" hx-include="this, [name='warehouse_id']" hx-vals='{"product_id": "{{ item.product_id }}"}'>
             </td>
-            <td class="text-right">R$ {{ item.unit_price }}</td>
-            <td class="text-right font-bold">R$ {{ item.total }}</td>
+            <td class="text-right font-bold">R$ {{ item.total|floatformat:"2g" }}</td>
             <td class="text-center">
                 <button class="btn-remove" hx-post="{% url 'sales:cart_remove' %}" hx-target="#cart-items"
                     hx-swap="innerHTML" hx-vals='{"product_id": "{{ item.product_id }}"}'
@@ -36,6 +36,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <div class="empty-cart">
     <div class="empty-cart-icon">
@@ -47,11 +48,7 @@
 {% endif %}
 
 <script>
-    var elTotal = document.getElementById('cart-total');
-    if (elTotal) elTotal.textContent = 'R$ {{ cart_total|floatformat:2 }}';
-    var elHeader = document.getElementById('cart-total-header');
-    if (elHeader) elHeader.textContent = 'R$ {{ cart_total|floatformat:2 }}';
-    var ct = document.getElementById('confirm-total');
-    if (ct) ct.textContent = 'Total: R$ {{ cart_total|floatformat:2 }}';
-    document.body.dispatchEvent(new CustomEvent('cartUpdated', { detail: { count: {{ cart|length }} } }));
+    window.dispatchEvent(new CustomEvent('cart-updated', {
+        detail: { count: {{ cart|length }}, total: 'R$ {{ cart_total|floatformat:"2g" }}' }
+    }));
 </script>

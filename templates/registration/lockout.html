@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso bloqueado - Bike Shop ERP</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/accessibility.css' %}">
+    <script>
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.add('light');
+        }
+    </script>
+</head>
+
+<body class="login-page">
+    <main id="main-content" class="login-main">
+        <div class="form-card login-card">
+            <h1 class="login-title">Acesso bloqueado</h1>
+            <div class="alert alert-danger" role="alert">
+                <p>Muitas tentativas de login seguidas.</p>
+            </div>
+            <p class="login-subtitle">
+                Espere alguns minutos e tente de novo. Se esqueceu a senha, peça ao gerente para redefinir no admin.
+            </p>
+            <div class="form-actions">
+                <a href="{% url 'login' %}" class="btn btn-secondary btn-block">Voltar ao login</a>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

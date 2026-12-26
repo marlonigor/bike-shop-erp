@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 from decouple import Csv, config
@@ -43,6 +44,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Protecao contra forca bruta no login.
+    'axes',
     # Apps do Projeto (Bike Shop ERP)
     'core.apps.CoreConfig',
     'catalog.apps.CatalogConfig',
@@ -62,6 +65,8 @@ MIDDLEWARE = [
     'core.middleware.RoleAccessMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Deve ser o ultimo: conta a tentativa de login depois dos demais middlewares.
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'bikeshop.urls'
@@ -156,3 +161,21 @@ if not DEBUG:
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
+
+# django-axes primeiro para barrar o login bloqueado antes de checar a senha.
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Protecao contra forca bruta no login.
+# Trava a combinacao usuario + IP apos 5 erros, por 15 minutos, e zera no acerto.
+# Assim um atacante nao derruba o acesso de um funcionario real so chutando o usuario dele.
+AXES_FAILURE_LIMIT = config('AXES_FAILURE_LIMIT', default=5, cast=int)
+AXES_COOLOFF_TIME = timedelta(minutes=config('AXES_COOLOFF_MINUTES', default=15, cast=int))
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = 'registration/lockout.html'
+AXES_HTTP_RESPONSE_CODE = 429
+# Atras de um proxy reverso, o IP real vem no cabecalho encaminhado.
+AXES_IPWARE_PROXY_COUNT = config('AXES_PROXY_COUNT', default=0, cast=int) or None

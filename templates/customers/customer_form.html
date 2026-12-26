@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="form-card">
-    <form method="post" hx-post="{{ request.path }}" hx-swap="none">
+    <form method="post">
         {% csrf_token %}
 
         {% if form.non_field_errors %}

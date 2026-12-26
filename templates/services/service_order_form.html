@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Nova Ordem de Serviço - Bike Shop ERP{% endblock %}
-{% block page_title %}Nova Ordem de Serviço{% endblock %}
+{% block title %}{% if order %}Editar {{ order.code }}{% else %}Nova Ordem de Serviço{% endif %} - Bike Shop ERP{% endblock %}
+{% block page_title %}{% if order %}Editar {{ order.code }}{% else %}Nova Ordem de Serviço{% endif %}{% endblock %}
 
 {% block header_actions %}
-<a href="{% url 'services:service_order_list' %}" class="btn btn-secondary">Voltar</a>
+<a href="{% if order %}{% url 'services:service_order_detail' order.pk %}{% else %}{% url 'services:service_order_list' %}{% endif %}" class="btn btn-secondary">Voltar</a>
 {% endblock %}
 
 {% block content %}
@@ -19,14 +19,17 @@
         {% endif %}
 
         <!-- Bloco 1: Cliente & Depósito -->
-        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 class="form-section-title">
             1. Identificação do Cliente e Origem
         </h2>
-        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
+        <div class="form-row">
             <div class="form-group">
                 <label for="{{ form.customer.id_for_label }}">Cliente *</label>
                 {{ form.customer }}
                 {{ form.customer.errors }}
+                {% if not order %}
+                <a class="field-link" href="{% url 'customers:customer_create' %}?source=os">+ Cadastrar cliente novo</a>
+                {% endif %}
             </div>
             <div class="form-group">
                 <label for="{{ form.warehouse.id_for_label }}">Depósito de Peças *</label>
@@ -36,10 +39,10 @@
         </div>
 
         <!-- Bloco 2: Bicicleta -->
-        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 class="form-section-title">
             2. Dados da Bicicleta
         </h2>
-        <div class="form-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div class="form-row">
             <div class="form-group">
                 <label for="{{ form.bike_description.id_for_label }}">Bicicleta (Marca / Modelo / Cor) *</label>
                 {{ form.bike_description }}
@@ -58,7 +61,7 @@
         </div>
 
         <!-- Bloco 3: Diagnostico & Queixa -->
-        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 class="form-section-title">
             3. Diagnóstico e Problema
         </h2>
         <div class="form-group" style="margin-bottom: var(--space-md);">
@@ -73,10 +76,10 @@
         </div>
 
         <!-- Bloco 4: Responsavel & Prazos -->
-        <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); color: var(--color-primary-light); border-bottom: 1px solid var(--color-glass-border); padding-bottom: var(--space-xs);">
+        <h2 class="form-section-title">
             4. Atribuição e Prazo
         </h2>
-        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
+        <div class="form-row">
             <div class="form-group">
                 <label for="{{ form.mechanic.id_for_label }}">Mecânico Responsável</label>
                 {{ form.mechanic }}
@@ -101,8 +104,8 @@
         </div>
 
         <div class="form-actions" style="display: flex; justify-content: flex-end; gap: var(--space-md);">
-            <a href="{% url 'services:service_order_list' %}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-primary btn-lg">Abrir Ordem de Serviço</button>
+            <a href="{% if order %}{% url 'services:service_order_detail' order.pk %}{% else %}{% url 'services:service_order_list' %}{% endif %}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-lg">{% if order %}Salvar alterações{% else %}Abrir Ordem de Serviço{% endif %}</button>
         </div>
     </form>
 </div>

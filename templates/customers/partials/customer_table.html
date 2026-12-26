@@ -3,7 +3,7 @@
     <thead>
         <tr>
             <th>Nome</th>
-            <th>Email</th>
+            <th>E-mail</th>
             <th>Telefone</th>
             <th>Documento</th>
             <th class="text-center">Ações</th>
@@ -23,18 +23,22 @@
             <td>{{ customer.document|default:"-" }}</td>
             <td class="text-center actions">
                 <a href="{% url 'customers:customer_edit' customer.pk %}" class="btn btn-sm btn-secondary">Editar</a>
-                <button class="btn btn-sm btn-danger" hx-post="{% url 'customers:customer_delete' customer.pk %}"
+                {% if customer.active %}
+                <button class="btn btn-sm btn-danger-ghost" data-confirm-label="Desativar" hx-post="{% url 'customers:customer_delete' customer.pk %}"
                     hx-target="closest tr" hx-swap="outerHTML swap:300ms"
-                    hx-confirm="Deseja realmente excluir '{{ customer.name }}'?">
-                    Excluir
+                    hx-confirm="Desativar '{{ customer.name }}'? O histórico continua e dá para reativar em Editar.">
+                    Desativar
                 </button>
+                {% endif %}
             </td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="5" class="text-center">Nenhum cliente cadastrado.</td>
+            <td colspan="5" class="text-center">Nenhum cliente encontrado.</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 </div>
+{% url 'customers:customer_list' as list_url %}
+{% include 'partials/pagination.html' with target='#customer-table' %}

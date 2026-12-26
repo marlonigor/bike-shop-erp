@@ -1,0 +1,18 @@
+{# Uso: include com page_obj, list_url e target (seletor da tabela que o HTMX troca). #}
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Paginação">
+    <span class="pagination-info">
+        {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }}
+    </span>
+    <div class="pagination-controls">
+        {% if page_obj.has_previous %}
+        <a href="{{ list_url }}{% querystring page=page_obj.previous_page_number %}" class="btn btn-sm btn-secondary"
+            hx-get="{{ list_url }}{% querystring page=page_obj.previous_page_number %}" hx-target="{{ target }}">Anterior</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+        <a href="{{ list_url }}{% querystring page=page_obj.next_page_number %}" class="btn btn-sm btn-secondary"
+            hx-get="{{ list_url }}{% querystring page=page_obj.next_page_number %}" hx-target="{{ target }}">Próxima</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

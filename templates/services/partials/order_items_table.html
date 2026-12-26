@@ -9,7 +9,7 @@
                 <th class="text-center">Qtd</th>
                 <th class="text-right">Unitário</th>
                 <th class="text-right">Subtotal</th>
-                {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
+                {% if order.is_editable %}
                 <th class="text-center" style="width: 50px;">Ação</th>
                 {% endif %}
             </tr>
@@ -32,16 +32,16 @@
                     {% endif %}
                 </td>
                 <td class="text-center">{{ item.quantity }}</td>
-                <td class="text-right">R$ {{ item.unit_price|floatformat:2 }}</td>
-                <td class="text-right font-bold">R$ {{ item.total_price|floatformat:2 }}</td>
-                {% if order.status in 'DRAFT,APPROVED,IN_PROGRESS' %}
+                <td class="text-right">R$ {{ item.unit_price|floatformat:"2g" }}</td>
+                <td class="text-right font-bold">R$ {{ item.total_price|floatformat:"2g" }}</td>
+                {% if order.is_editable %}
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-danger"
+                    <button type="button" class="btn-remove"
                         hx-post="{% url 'services:service_order_remove_item' order.id item.id %}"
                         hx-target="#items-container"
                         hx-swap="outerHTML"
                         hx-disabled-elt="this"
-                        title="Remover item">
+                        aria-label="Remover {{ item.product.name }}">
                         &times;
                     </button>
                 </td>
@@ -59,25 +59,25 @@
 
     <!-- Resumo Financeiro da OS -->
     <div style="display: flex; justify-content: flex-end; margin-top: var(--space-md); padding: var(--space-md); background: var(--color-bg-secondary); border-radius: var(--radius-md);">
-        <div style="display: flex; gap: var(--space-xl); text-align: right;">
+        <div class="os-totals">
             <div>
-                <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Mão de Obra</span>
-                <p style="font-size: 1.1rem; font-weight: 600;">R$ {{ order.total_services|floatformat:2 }}</p>
+                <span class="data-label">Mão de Obra</span>
+                <p style="font-size: 1.1rem; font-weight: 600;">R$ {{ order.total_services|floatformat:"2g" }}</p>
             </div>
             <div>
-                <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Peças</span>
-                <p style="font-size: 1.1rem; font-weight: 600;">R$ {{ order.total_parts|floatformat:2 }}</p>
+                <span class="data-label">Peças</span>
+                <p style="font-size: 1.1rem; font-weight: 600;">R$ {{ order.total_parts|floatformat:"2g" }}</p>
             </div>
             {% if order.discount > 0 %}
             <div>
-                <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Desconto</span>
-                <p style="font-size: 1.1rem; font-weight: 600; color: var(--color-danger);">- R$ {{ order.discount|floatformat:2 }}</p>
+                <span class="data-label">Desconto</span>
+                <p style="font-size: 1.1rem; font-weight: 600; color: var(--color-danger);">- R$ {{ order.discount|floatformat:"2g" }}</p>
             </div>
             {% endif %}
             <div>
-                <span style="color: var(--color-text-muted); font-size: 0.8rem; text-transform: uppercase;">Total Geral</span>
+                <span class="data-label">Total Geral</span>
                 <p style="font-size: 1.4rem; font-weight: 700; color: var(--color-success);" id="order-total-amount">
-                    R$ {{ order.total_amount|floatformat:2 }}
+                    R$ {{ order.total_amount|floatformat:"2g" }}
                 </p>
             </div>
         </div>

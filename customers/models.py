@@ -1,6 +1,10 @@
+import re
+
 from django.db import models
 
 from core.models import ModelBase
+
+WALK_IN_NAME = 'Consumidor final'
 
 
 class Customer(ModelBase):
@@ -36,3 +40,17 @@ class Customer(ModelBase):
 
     def __str__(self) -> str:
         return self.name
+
+    @classmethod
+    def walk_in(cls) -> 'Customer':
+        """Cadastro unico que recebe as vendas de balcao sem cliente identificado."""
+        customer = cls.objects.filter(name=WALK_IN_NAME).order_by('created_at').first()
+        return customer or cls.objects.create(name=WALK_IN_NAME)
+
+    @property
+    def whatsapp_number(self) -> str:
+        """Telefone com DDI para links wa.me. Vazio quando falta o DDD."""
+        digits = re.sub(r'\D', '', self.phone or '')
+        if len(digits) in {10, 11}:
+            return f'55{digits}'
+        return digits if len(digits) in {12, 13} and digits.startswith('55') else ''

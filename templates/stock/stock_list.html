@@ -38,7 +38,7 @@
     </div>
 
     <!-- Tabela -->
-    <div id="stock-table" hx-get="{% url 'stock:stock_list' %}" hx-trigger="stockListChanged from:body">
+    <div id="stock-table" hx-get="{% url 'stock:stock_list' %}" hx-trigger="stockListChanged from:body" hx-include="[name='warehouse'], [name='low_stock']">
         {% include 'stock/partials/stock_table.html' %}
     </div>
 </div>

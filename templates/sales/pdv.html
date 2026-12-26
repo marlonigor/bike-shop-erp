@@ -4,20 +4,15 @@
 {% block page_title %}Ponto de Venda{% endblock %}
 
 {% block content %}
-<div class="pdv-container" x-data="{
-    warehouseId: '',
-    clientId: '',
-    showConfirm: false,
-    showCustomerModal: false,
-    saleError: '',
-    cartCount: {{ cart|length }},
-    get canFinalize() {
-        return Boolean(this.warehouseId && this.clientId && this.cartCount > 0);
-    }
-}" x-init="$watch('showConfirm', visible => { if (visible) $nextTick(() => $refs.confirmCancel.focus()) }); $watch('showCustomerModal', visible => { if (visible) $nextTick(() => document.getElementById('id_name')?.focus()) })"
-    @cart-updated.window="cartCount = $event.detail.count"
-    @customerCreated.window="showCustomerModal = false; $refs.customerForm.reset()"
-    @customerFormInvalid.window="$nextTick(() => document.getElementById('id_name').focus())">
+<div class="pdv-container" x-data="pdvScreen({
+        cartCount: {{ cart|length }},
+        cartTotal: 'R$ {{ cart_total|floatformat:"2g" }}',
+        walkInId: '{{ walk_in_id }}'
+    })"
+    @cart-updated.window="cartCount = $event.detail.count; cartTotal = $event.detail.total"
+    @customer-created.camel.window="selectCustomer($event.detail.id)"
+    @customer-form-invalid.camel.window="$nextTick(() => document.getElementById('id_name').focus())"
+    @keydown.f2.window.prevent="$refs.search.focus()">
     <!-- Loading Indicator Global -->
     <div class="htmx-indicator pdv-loading" id="pdv-spinner">
         <div class="spinner"></div>
@@ -28,8 +23,8 @@
     <div class="pdv-header">
         <div class="form-group">
             <label for="warehouse-select">Depósito</label>
-            <select id="warehouse-select" name="warehouse_id" x-model="warehouseId" required>
-                <option value="">Selecione o deposito...</option>
+            <select id="warehouse-select" name="warehouse_id" x-model="warehouseId" x-ref="warehouse" required>
+                <option value="">Selecione o depósito...</option>
                 {% for wh in warehouses %}
                 <option value="{{ wh.id }}">{{ wh.name }}</option>
                 {% endfor %}
@@ -39,10 +34,11 @@
         <div class="form-group">
             <label for="client-select">Cliente</label>
             <div class="field-with-action">
-                <select name="client_id" id="client-select" x-model="clientId" required>
-                    <option value="">Selecione o cliente...</option>
+                <select name="client_id" id="client-select" class="select2" x-model="clientId" x-ref="client" required>
+                    <option value="">Digite o nome do cliente</option>
+                    <option value="{{ walk_in_id }}" selected>{{ walk_in_name }}</option>
                     {% for client in clients %}
-                    <option value="{{ client.id }}">{{ client.name }}</option>
+                    <option value="{{ client.id }}">{{ client.name }}{% if client.phone %} · {{ client.phone }}{% endif %}</option>
                     {% endfor %}
                 </select>
                 <button type="button" class="btn btn-sm btn-secondary" @click="showCustomerModal = true"
@@ -62,13 +58,17 @@
                 </div>
                 <div class="card-body">
                     <label class="sr-only" for="search-input">Buscar produto por nome ou SKU</label>
-                    <input type="text" name="q" placeholder="Digite o nome ou SKU... (Esc limpa)"
+                    <input type="text" name="q" :placeholder="warehouseId ? 'Leia o código ou digite nome ou SKU' : 'Escolha o depósito primeiro'"
+                        placeholder="Leia o código ou digite nome ou SKU" autocomplete="off" x-ref="search"
                         hx-get="{% url 'sales:product_search' %}"
                         hx-trigger="keyup changed delay:300ms, change from:[name='warehouse_id']"
                         hx-target="#search-results" hx-include="[name='warehouse_id']" hx-indicator="#pdv-spinner"
-                        :disabled="!warehouseId" x-init="$nextTick(() => { if(warehouseId) $el.focus() })"
-                        @keydown.escape="$el.value = ''; document.getElementById('search-results').innerHTML = ''"
-                        id="search-input">
+                        :disabled="!warehouseId" @keydown.enter.prevent="scan()" @keydown.escape="clearSearch()"
+                        @htmx:after-request="afterSearchRequest($event)"
+                        aria-describedby="search-hint" id="search-input">
+                    <p id="search-hint" class="form-hint">
+                        <kbd>Enter</kbd> adiciona ao carrinho. <kbd>F2</kbd> volta para a busca. <kbd>Esc</kbd> limpa.
+                    </p>
 
                     <div id="search-results" class="search-results" aria-live="polite"></div>
                 </div>
@@ -81,16 +81,12 @@
                 <div class="card-header">
                     <h2>Carrinho</h2>
                     <div class="cart-header-actions">
-                        <span class="cart-total" id="cart-total-header">
-                            R$ {{ cart_total|floatformat:2 }}
-                        </span>
-                        {% if cart %}
-                        <button class="btn btn-sm btn-danger" hx-post="{% url 'sales:cart_clear' %}"
+                        <button type="button" class="btn btn-sm btn-danger-ghost" x-show="cartCount > 0" x-cloak
+                            hx-confirm="Esvaziar o carrinho?" data-confirm-label="Esvaziar" hx-post="{% url 'sales:cart_clear' %}"
                             hx-target="#cart-items" hx-swap="innerHTML" hx-indicator="#pdv-spinner"
                             title="Limpar carrinho">
                             Limpar
                         </button>
-                        {% endif %}
                     </div>
                 </div>
 
@@ -98,11 +94,11 @@
                     {% include "sales/partials/cart_items.html" %}
                 </div>
 
-                <div class="card-footer">
+                <div class="card-footer" x-show="!saleDone">
                     <div class="cart-summary">
                         <span class="total-label">Total:</span>
-                        <span class="total-value" id="cart-total">
-                            R$ {{ cart_total|floatformat:2 }}
+                        <span class="total-value" id="cart-total" x-text="cartTotal">
+                            R$ {{ cart_total|floatformat:"2g" }}
                         </span>
                     </div>
 
@@ -112,8 +108,8 @@
                         Finalizar Venda
                     </button>
                     <p id="finalize-hint" class="form-hint" aria-live="polite"
-                        x-text="canFinalize ? 'Confira o total e confirme a venda.' : 'Selecione depósito, cliente e ao menos um item para finalizar.'">
-                        Selecione depósito, cliente e ao menos um item para finalizar.
+                        x-text="finalizeHint">
+                        Escolha o depósito para liberar a busca.
                     </p>
                 </div>
             </div>
@@ -133,25 +129,26 @@
                 <h3 id="confirm-sale-title">Confirmar venda</h3>
             </div>
             <div class="modal-body">
-                <p id="confirm-sale-description">Deseja finalizar esta venda?</p>
+                <p id="confirm-sale-description">
+                    <span x-text="cartCount === 1 ? '1 item' : cartCount + ' itens'"></span> para
+                    <strong x-text="clientName"></strong>
+                </p>
                 <p class="field-error" role="alert" x-show="saleError" x-text="saleError"></p>
                 <div class="confirm-details">
-                    <span class="confirm-total" id="confirm-total">
-                        Total: R$ {{ cart_total|floatformat:2 }}
-                    </span>
+                    <span class="confirm-total" id="confirm-total" x-text="'Total: ' + cartTotal"></span>
                 </div>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" x-ref="confirmCancel" @click="showConfirm = false">
-                    Cancelar
+                    Voltar
                 </button>
-                <form hx-post="{% url 'sales:sale_complete' %}" hx-target="#cart-items"
+                <form data-inline-error hx-disabled-elt="find button" hx-post="{% url 'sales:sale_complete' %}" hx-target="#cart-items"
                     hx-include="[name='warehouse_id'], [name='client_id']" hx-indicator="#pdv-spinner"
-                    @htmx:after-request="if ($event.detail.successful) { showConfirm = false; saleError = '' }"
+                    @htmx:after-request="if ($event.detail.successful) { showConfirm = false; saleError = ''; saleDone = true }"
                     @htmx:response-error="saleError = $event.detail.xhr.responseText">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-success btn-lg" x-ref="confirmSale">
-                        Confirmar
+                        Confirmar venda
                     </button>
                 </form>
             </div>
@@ -176,24 +173,69 @@
     </div>
 </div>
 
-<!-- Atalhos de teclado e listeners -->
 <script>
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'F2') {
-            e.preventDefault();
-            const input = document.getElementById('search-input');
-            if (input) input.focus();
-        }
-    });
+    // Registrado antes de o Alpine subir: ele carrega com defer.
+    document.addEventListener('alpine:init', function () {
+        Alpine.data('pdvScreen', (initial) => ({
+            warehouseId: '',
+            clientId: initial.walkInId,
+            showConfirm: false,
+            showCustomerModal: false,
+            saleError: '',
+            saleDone: false,
+            cartCount: initial.cartCount,
+            cartTotal: initial.cartTotal,
 
-    document.body.addEventListener('customerCreated', function (e) {
-        if (e.detail && e.detail.id) {
-            const select = document.getElementById('client-select');
-            if (select) {
-                select.value = e.detail.id;
-                select.dispatchEvent(new Event('change'));
-            }
-        }
+            get canFinalize() {
+                return Boolean(this.warehouseId && this.clientId && this.cartCount > 0);
+            },
+            get finalizeHint() {
+                if (!this.warehouseId) return 'Escolha o depósito para liberar a busca.';
+                if (this.cartCount === 0) return 'Adicione ao menos um item.';
+                if (!this.clientId) return 'Escolha o cliente.';
+                return 'Confira o total e confirme a venda.';
+            },
+            get clientName() {
+                const option = this.$refs.client.selectedOptions[0];
+                return this.clientId && option ? option.text.trim() : '';
+            },
+
+            init() {
+                // O caixa trabalha no mesmo depósito o dia todo: lembra o último usado aqui.
+                const available = Array.from(this.$refs.warehouse.options, (option) => option.value).filter(Boolean);
+                const remembered = localStorage.getItem('pdvWarehouse');
+                if (available.includes(remembered)) this.warehouseId = remembered;
+                else if (available.length === 1) this.warehouseId = available[0];
+
+                this.$watch('warehouseId', (value) => localStorage.setItem('pdvWarehouse', value));
+                this.$watch('showConfirm', (visible) => { if (visible) this.$nextTick(() => this.$refs.confirmCancel.focus()); });
+                this.$watch('showCustomerModal', (visible) => { if (visible) this.$nextTick(() => document.getElementById('id_name')?.focus()); });
+                this.$nextTick(() => { if (this.warehouseId) this.$refs.search.focus(); });
+            },
+
+            // Enter adiciona direto. O leitor de código de barras digita o SKU e manda Enter.
+            scan() {
+                const code = this.$refs.search.value.trim();
+                if (!code) return;
+                htmx.ajax('POST', '{% url "sales:cart_scan" %}', {
+                    source: '#search-input', target: '#cart-items', swap: 'innerHTML', values: { q: code },
+                });
+            },
+            clearSearch() {
+                this.$refs.search.value = '';
+                document.getElementById('search-results').innerHTML = '';
+            },
+            afterSearchRequest(event) {
+                const config = event.detail.requestConfig;
+                if (config.verb === 'post' && event.detail.successful) this.clearSearch();
+            },
+            selectCustomer(id) {
+                this.showCustomerModal = false;
+                this.$refs.customerForm.reset();
+                this.$refs.client.value = id;
+                this.$refs.client.dispatchEvent(new Event('change', { bubbles: true }));
+            },
+        }));
     });
 </script>
 {% endblock %}

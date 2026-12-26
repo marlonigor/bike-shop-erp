@@ -4,21 +4,29 @@ import json
 import uuid
 
 from django.contrib import messages
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.html import format_html
+
+from core.pagination import paginate
 
 from .forms import CustomerForm
 from .models import Customer
 
 
 def customer_list(request: HttpRequest) -> HttpResponse:
-    """Lista todos os clientes com busca por nome e suporte a HTMX."""
+    """Lista todos os clientes com busca por nome, telefone ou documento e suporte a HTMX."""
     customers = Customer.objects.all()
-    search = request.GET.get('q', '')
+    search = request.GET.get('q', '').strip()
     if search:
-        customers = customers.filter(name__icontains=search)
+        customers = customers.filter(
+            Q(name__icontains=search) | Q(phone__icontains=search) | Q(document__icontains=search)
+        )
 
-    context = {'customers': customers, 'search': search}
+    page_obj = paginate(request, customers)
+    context = {'customers': page_obj.object_list, 'page_obj': page_obj, 'search': search}
     template = (
         'customers/partials/customer_table.html'
         if request.headers.get('HX-Request')
@@ -34,11 +42,12 @@ def _pdv_customer_response(customer: Customer) -> HttpResponse:
         'showToast': {'message': f'Cliente {customer.name} cadastrado com sucesso!'},
     }
     return HttpResponse(
-        f'<option value="{customer.id}" selected>{customer.name}</option>',
+        format_html('<option value="{}" selected>{}</option>', customer.id, customer.name),
         headers={
             'HX-Reswap': 'beforeend',
             'HX-Retarget': '#client-select',
-            'HX-Trigger': json.dumps(payload),
+            # Depois do swap: o PDV precisa da option ja inserida para seleciona-la.
+            'HX-Trigger-After-Swap': json.dumps(payload),
         },
     )
 
@@ -72,6 +81,9 @@ def customer_create(request: HttpRequest) -> HttpResponse:
 
     customer = form.save()
     if not request.headers.get('HX-Request'):
+        messages.success(request, f"Cliente '{customer.name}' cadastrado com sucesso.")
+        if request.GET.get('source') == 'os':
+            return redirect(f'{reverse("services:service_order_create")}?customer={customer.id}')
         return redirect('customers:customer_list')
 
     if request.GET.get('source') == 'pdv':

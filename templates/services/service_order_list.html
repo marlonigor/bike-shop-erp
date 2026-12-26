@@ -13,63 +13,26 @@
     <!-- Barra de Filtros e Busca -->
     <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap;">
         <!-- Abas de Status -->
-        <div class="status-tabs" style="display: flex; gap: var(--space-xs); background: var(--color-bg-secondary); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--color-glass-border);">
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'ALL' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'ALL'"
-                hx-get="{% url 'services:service_order_list' %}?status=ALL"
+        <div class="status-tabs" role="group" aria-label="Filtrar por status">
+            {% for value, label in status_tabs %}
+            <button type="button" class="btn btn-sm" :aria-pressed="(currentStatus === '{{ value }}').toString()"
+                :class="currentStatus === '{{ value }}' ? 'btn-primary' : 'btn-tab'"
+                @click="currentStatus = '{{ value }}'"
+                hx-get="{% url 'services:service_order_list' %}?status={{ value }}"
                 hx-target="#orders-table"
                 hx-include="[name='q']">
-                Todas
+                {{ label }}
             </button>
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'DRAFT' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'DRAFT'"
-                hx-get="{% url 'services:service_order_list' %}?status=DRAFT"
-                hx-target="#orders-table"
-                hx-include="[name='q']">
-                Orçamentos
-            </button>
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'APPROVED' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'APPROVED'"
-                hx-get="{% url 'services:service_order_list' %}?status=APPROVED"
-                hx-target="#orders-table"
-                hx-include="[name='q']">
-                Aprovadas
-            </button>
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'IN_PROGRESS' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'IN_PROGRESS'"
-                hx-get="{% url 'services:service_order_list' %}?status=IN_PROGRESS"
-                hx-target="#orders-table"
-                hx-include="[name='q']">
-                Em Manutenção
-            </button>
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'COMPLETED' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'COMPLETED'"
-                hx-get="{% url 'services:service_order_list' %}?status=COMPLETED"
-                hx-target="#orders-table"
-                hx-include="[name='q']">
-                Concluídas
-            </button>
-            <button type="button" class="btn btn-sm"
-                :class="currentStatus === 'DELIVERED' ? 'btn-primary' : 'btn-secondary'"
-                @click="currentStatus = 'DELIVERED'"
-                hx-get="{% url 'services:service_order_list' %}?status=DELIVERED"
-                hx-target="#orders-table"
-                hx-include="[name='q']">
-                Entregues
-            </button>
+            {% endfor %}
         </div>
 
         <!-- Campo de Busca -->
         <div style="position: relative; max-width: 320px; width: 100%;">
-            <input type="text" name="q" placeholder="Buscar por cliente, bike, quadro..."
+            <label class="sr-only" for="order-search">Buscar ordem de serviço</label>
+            <input id="order-search" type="search" name="q" placeholder="Nº da OS, cliente, telefone ou bike"
                 value="{{ search }}"
                 hx-get="{% url 'services:service_order_list' %}"
-                hx-trigger="keyup changed delay:300ms"
+                hx-trigger="input changed delay:300ms"
                 hx-target="#orders-table"
                 hx-include="[name='status']"
                 hx-indicator="#orders-indicator"

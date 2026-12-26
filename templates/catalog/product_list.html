@@ -12,7 +12,7 @@
     <!-- Filtros -->
     <form id="product-filters" class="filters-bar" method="get" action="{% url 'catalog:product_list' %}"
         hx-get="{% url 'catalog:product_list' %}" hx-target="#product-table"
-        hx-trigger="input changed delay:300ms, change" hx-indicator="#catalog-search-indicator">
+        hx-trigger="input delay:300ms" hx-indicator="#catalog-search-indicator">
         <div class="filter-item search-box">
             <label for="product-search">Buscar</label>
             <input id="product-search" type="search" class="form-input" name="q" value="{{ search }}"
@@ -61,7 +61,7 @@
     </form>
 
     <!-- Tabela de Produtos -->
-    <div id="product-table" hx-get="{% url 'catalog:product_list' %}" hx-trigger="productListChanged from:body" aria-live="polite">
+    <div id="product-table" hx-get="{% url 'catalog:product_list' %}" hx-trigger="productListChanged from:body" hx-include="#product-filters" aria-live="polite">
         {% include 'catalog/partials/product_table.html' %}
     </div>
 </div>

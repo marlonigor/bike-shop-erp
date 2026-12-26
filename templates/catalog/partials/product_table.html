@@ -6,9 +6,10 @@
             <th>SKU</th>
             <th>Nome</th>
             <th>Categoria</th>
+            <th class="text-right">Saldo</th>
             <th class="text-right">Custo</th>
-            <th class="text-right">Preco</th>
-            <th class="text-center">Acoes</th>
+            <th class="text-right">Preço</th>
+            <th class="text-center">Ações</th>
         </tr>
     </thead>
     <tbody>
@@ -16,23 +17,37 @@
         <tr>
             <td><code>{{ product.sku }}</code></td>
             <td><a href="{% url 'catalog:product_detail' product.pk %}"
-                    style="color: var(--color-text-primary); text-decoration: none;">{{ product.name }}</a></td>
+                    class="row-link">{{ product.name }}</a>
+                {% if not product.active %}<span class="badge badge-warning">Inativo</span>{% endif %}</td>
             <td>{{ product.category.name|default:"—" }}</td>
-            <td class="text-right">R$ {{ product.cost|floatformat:2 }}</td>
-            <td class="text-right">R$ {{ product.price|floatformat:2 }}</td>
+            <td class="text-right">
+                {% if product.is_service %}<span class="muted">Serviço</span>
+                {% elif product.total_stock == 0 %}<span class="badge badge-danger">Sem estoque</span>
+                {% else %}{{ product.total_stock }}{% endif %}
+            </td>
+            <td class="text-right">R$ {{ product.cost|floatformat:"2g" }}</td>
+            <td class="text-right">R$ {{ product.price|floatformat:"2g" }}</td>
             <td class="text-center actions">
                 <a href="{% url 'catalog:product_edit' product.pk %}" class="btn btn-sm btn-secondary">Editar</a>
-                <button class="btn btn-sm btn-danger" hx-post="{% url 'catalog:product_delete' product.pk %}"
+                {% if product.active %}
+                <button class="btn btn-sm btn-danger-ghost" data-confirm-label="Desativar" hx-post="{% url 'catalog:product_delete' product.pk %}"
                     hx-target="closest tr" hx-swap="outerHTML swap:300ms"
-                    hx-confirm="Deseja realmente excluir '{{ product.name }}'?">
-                    Excluir
+                    hx-confirm="Desativar '{{ product.name }}'? Ele sai do PDV e da oficina. O histórico continua.">
+                    Desativar
                 </button>
+                {% else %}
+                <button class="btn btn-sm btn-secondary" hx-post="{% url 'catalog:product_restore' product.pk %}" hx-swap="none">
+                    Reativar
+                </button>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 </div>
+{% url 'catalog:product_list' as list_url %}
+{% include 'partials/pagination.html' with target='#product-table' %}
 {% else %}
 <div class="empty-state">
     <p>Nenhum produto encontrado.</p>

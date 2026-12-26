@@ -3,6 +3,9 @@ from django.db import models
 from catalog.models import Product
 from core.models import ModelBase
 
+# Saldo abaixo deste valor aparece como estoque baixo na lista e no dashboard.
+LOW_STOCK_LIMIT = 10
+
 
 class Warehouse(ModelBase):
     name = models.CharField(max_length=100, verbose_name='Nome')

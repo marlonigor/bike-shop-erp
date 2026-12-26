@@ -101,7 +101,7 @@ def test_dashboard_links_use_design_system_button(client: Client) -> None:
     html = client.get(reverse('dashboard')).content.decode()
 
     assert 'class="btn btn-sm">' not in html
-    assert 'btn btn-sm btn-secondary">Ver todas' in html
+    assert 'btn btn-sm btn-secondary">Abrir PDV' in html
 
 
 @pytest.mark.django_db

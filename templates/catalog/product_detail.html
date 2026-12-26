@@ -26,16 +26,16 @@
             </p>
             <div style="display: flex; gap: var(--space-xl);">
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase;">Preco
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase;">Preço
                         de Venda</span>
                     <p style="font-size: 1.5rem; font-weight: 700; color: var(--color-success);">R$ {{
-                        product.price|floatformat:2 }}</p>
+                        product.price|floatformat:"2g" }}</p>
                 </div>
                 <div>
-                    <span style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase;">Preco
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase;">Preço
                         de Custo</span>
                     <p style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-secondary);">R$ {{
-                        product.cost|floatformat:2 }}</p>
+                        product.cost|floatformat:"2g" }}</p>
                 </div>
             </div>
         </div>
@@ -79,7 +79,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
         </div>
         <div class="stat-content">
-            <span class="stat-value">R$ {{ total_revenue|floatformat:2 }}</span>
+            <span class="stat-value">R$ {{ total_revenue|floatformat:"2g" }}</span>
             <span class="stat-label">Receita Total</span>
         </div>
     </div>
@@ -90,7 +90,7 @@
     <!-- Estoque por Depósito -->
     <div class="card">
         <div class="card-header">
-            <h3>Estoque por Deposito</h3>
+            <h3>Estoque por depósito</h3>
         </div>
         <div class="card-body">
             {% if stock_by_warehouse %}
@@ -98,7 +98,7 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Deposito</th>
+                        <th>Depósito</th>
                         <th>Quantidade</th>
                         <th>Status</th>
                     </tr>
@@ -110,7 +110,7 @@
                         <td><strong>{{ stock.quantity }}</strong></td>
                         <td>
                             {% if stock.quantity < 5 %}
-                            <span class="badge badge-danger">Critico</span>
+                            <span class="badge badge-danger">Crítico</span>
                             {% elif stock.quantity < 10 %}
                             <span class="badge badge-warning">Baixo</span>
                             {% else %}
@@ -131,7 +131,7 @@
     <!-- Histórico de Vendas -->
     <div class="card">
         <div class="card-header">
-            <h3>Ultimas Vendas</h3>
+            <h3>Últimas vendas</h3>
         </div>
         <div class="card-body">
             {% if sales_history %}
@@ -151,7 +151,7 @@
                         <td>{{ item.created_at|date:"d/m/Y" }}</td>
                         <td>{{ item.sale.customer.name|truncatechars:20 }}</td>
                         <td>{{ item.quantity }}</td>
-                        <td>R$ {{ item.total_price|floatformat:2 }}</td>
+                        <td>R$ {{ item.total_price|floatformat:"2g" }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

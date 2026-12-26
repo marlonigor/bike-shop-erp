@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Func, Value
 from django.utils import timezone
 
 from catalog.models import Product
@@ -10,6 +11,8 @@ from core.exceptions import InvalidStatusTransitionError
 from core.models import ModelBase
 from customers.models import Customer
 from stock.models import Warehouse
+
+ORDER_NUMBER_SEQUENCE = 'services_serviceorder_number_seq'
 
 
 class ServiceOrder(ModelBase):
@@ -35,6 +38,17 @@ class ServiceOrder(ModelBase):
         'CANCELLED': set(),
     }
 
+    # Status em que a OS ainda aceita edicao de dados, itens e checklist.
+    EDITABLE_STATUSES: tuple[str, ...] = ('DRAFT', 'APPROVED', 'IN_PROGRESS')
+    # Status em que a bicicleta ainda esta na loja.
+    OPEN_STATUSES: tuple[str, ...] = (*EDITABLE_STATUSES, 'COMPLETED')
+
+    number = models.PositiveIntegerField(
+        unique=True,
+        editable=False,
+        db_default=Func(Value(ORDER_NUMBER_SEQUENCE), function='nextval'),
+        verbose_name='Número',
+    )
     customer = models.ForeignKey(
         Customer,
         on_delete=models.PROTECT,
@@ -141,7 +155,25 @@ class ServiceOrder(ModelBase):
         ]
 
     def __str__(self) -> str:
-        return f'OS {str(self.id)[:8]} - {self.bike_description} ({self.customer.name})'
+        return f'{self.code} - {self.bike_description} ({self.customer.name})'
+
+    @property
+    def code(self) -> str:
+        """Numero da OS como a equipe le e fala no balcao."""
+        return f'OS {self.number:04d}'
+
+    @property
+    def is_editable(self) -> bool:
+        return self.status in self.EDITABLE_STATUSES
+
+    @property
+    def is_late(self) -> bool:
+        """Prazo vencido com servico pendente. OS concluida so espera a retirada."""
+        return bool(
+            self.is_editable
+            and self.estimated_delivery
+            and self.estimated_delivery < timezone.now()
+        )
 
     def can_transition_to(self, target_status: str) -> bool:
         """Verifica se o novo status e uma transicao valida a partir do status atual."""
@@ -239,7 +271,7 @@ class ServiceOrderItem(ModelBase):
         ]
 
     def __str__(self) -> str:
-        return f'{self.product.name} (x{self.quantity}) - OS {str(self.service_order_id)[:8]}'
+        return f'{self.product.name} (x{self.quantity}) - {self.service_order.code}'
 
     @property
     def is_service(self) -> bool:
@@ -315,4 +347,4 @@ class ServiceOrderChecklist(ModelBase):
         verbose_name_plural = 'Checklists de Entrada'
 
     def __str__(self) -> str:
-        return f'Checklist OS {str(self.service_order_id)[:8]}'
+        return f'Checklist {self.service_order.code}'

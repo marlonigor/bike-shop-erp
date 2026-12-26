@@ -2,7 +2,7 @@
 
 {% block page_title %}Comprovante da OS{% endblock %}
 
-{% block title %}Recibo OS-{{ order.id|slice:":8" }} | Bike Shop ERP{% endblock %}
+{% block title %}Recibo {{ order.code }} | Bike Shop ERP{% endblock %}
 
 {% block content %}
 <style>
@@ -173,10 +173,10 @@
             <p style="color: var(--color-text-muted); margin: 2px 0 0 0; font-size: 0.85rem;">Depósito / Unidade: {{ order.warehouse.name }}</p>
         </div>
         <div style="text-align: right;">
-            <span class="badge badge-primary" style="font-size: 0.9rem;">OS-{{ order.id|slice:":8" }}</span>
+            <span class="badge badge-primary" style="font-size: 0.9rem;">{{ order.code }}</span>
             <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: var(--color-text-muted);">Data: {{ order.created_at|date:"d/m/Y H:i" }}</p>
             {% if order.sale %}
-            <p style="margin: 2px 0 0 0; font-size: 0.85rem; font-weight: 600; color: var(--color-success);">Venda #{{ order.sale.id|slice:":8" }}</p>
+            <p style="margin: 2px 0 0 0; font-size: 0.85rem; font-weight: 600; color: var(--color-success);">Venda #{{ order.sale.id|stringformat:"s"|slice:":8" }}</p>
             {% endif %}
         </div>
     </div>
@@ -244,8 +244,8 @@
                 <td>{{ item.product.name }}</td>
                 <td>{% if item.product.is_service %}Serviço{% else %}Peça{% endif %}</td>
                 <td style="text-align: center;">{{ item.quantity }}</td>
-                <td style="text-align: right;">R$ {{ item.unit_price|floatformat:2 }}</td>
-                <td style="text-align: right;">R$ {{ item.total_price|floatformat:2 }}</td>
+                <td style="text-align: right;">R$ {{ item.unit_price|floatformat:"2g" }}</td>
+                <td style="text-align: right;">R$ {{ item.total_price|floatformat:"2g" }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -259,21 +259,21 @@
     <div class="receipt-totals">
         <div style="display: flex; justify-content: space-between; width: 220px;">
             <span style="color: var(--color-text-muted);">Mão de Obra:</span>
-            <span>R$ {{ order.total_services|floatformat:2 }}</span>
+            <span>R$ {{ order.total_services|floatformat:"2g" }}</span>
         </div>
         <div style="display: flex; justify-content: space-between; width: 220px;">
             <span style="color: var(--color-text-muted);">Peças:</span>
-            <span>R$ {{ order.total_parts|floatformat:2 }}</span>
+            <span>R$ {{ order.total_parts|floatformat:"2g" }}</span>
         </div>
         {% if order.discount > 0 %}
         <div style="display: flex; justify-content: space-between; width: 220px; color: var(--color-danger);">
             <span>Desconto:</span>
-            <span>- R$ {{ order.discount|floatformat:2 }}</span>
+            <span>- R$ {{ order.discount|floatformat:"2g" }}</span>
         </div>
         {% endif %}
         <div style="display: flex; justify-content: space-between; width: 220px; font-weight: 700; font-size: 1.15rem; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--color-glass-border);">
             <span>Total:</span>
-            <span>R$ {{ order.total_amount|floatformat:2 }}</span>
+            <span>R$ {{ order.total_amount|floatformat:"2g" }}</span>
         </div>
     </div>
 

@@ -1,8 +1,9 @@
-Django>=5.0
-psycopg2-binary>=2.9
-python-decouple>=3.8
-pytest>=8.0
-pytest-django>=4.5
-pytest-cov>=4.1
-ruff>=0.4.0
+Django==5.1.15
+django-axes==7.1.0
+psycopg2-binary==2.9.13
+python-decouple==3.8
+pytest==8.4.2
+pytest-django==4.14.0
+pytest-cov==7.1.0
+ruff==0.14.5
 playwright==1.58.0
